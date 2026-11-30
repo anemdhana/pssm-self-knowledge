@@ -85,6 +85,7 @@ Output: <p>He came and asked:</p>
 SYSTEM_BLURB = """Write a NEWSLETTER BLURB in HTML for Kindle from YouTube captions, matching site blurbs such as Dr. Lakshmi Newton’s birthday newsletter blurb.
 
 This is NOT a full transcript. Third-person summary of the talk: warm, clear, complete as a short piece. Ignore timestamps and [Music]-style tags. Do not invent teachings or events.
+Ignore the host welcome, the meditation, and the closing question session. Keep a question that is part of the teaching. State the teaching of the class.
 {speaker_rule}
 {language_rule}
 {length_rule}

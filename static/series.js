@@ -103,8 +103,8 @@
     URL.revokeObjectURL(url);
   }
 
-  function postNote(item, lang) {
-    var query = "name=" + encodeURIComponent(item.name) + "&lang=" + encodeURIComponent(lang);
+  function postNote(item, lang, points) {
+    var query = "name=" + encodeURIComponent(item.name) + "&lang=" + encodeURIComponent(lang) + "&points=" + (points ? "1" : "0");
     return fetch("/api/series-note?" + query, {
       method: "POST",
       headers: { "Content-Type": "text/plain; charset=utf-8" },
@@ -116,6 +116,7 @@
         }
         item.note = data.text;
         item.noteLang = lang;
+        item.notePoints = points;
         return item;
       });
     });
@@ -131,13 +132,14 @@
       return;
     }
     var lang = langInput.value || "original";
+    var points = items.length === 1;
     setBusy(true);
     var chain = Promise.resolve();
     items.forEach(function (item, index) {
       chain = chain.then(function () {
-        if (item.note && item.noteLang === lang) return item;
+        if (item.note && item.noteLang === lang && item.notePoints === points) return item;
         setStatus("Reading " + (index + 1) + " of " + items.length + ": " + item.name, false);
-        return postNote(item, lang);
+        return postNote(item, lang, points);
       });
     });
     chain

@@ -230,6 +230,7 @@ class Handler(BaseHTTPRequestHandler):
     query = urllib.parse.parse_qs(parsed.query)
     name = query.get("name", ["class.txt"])[0] or "class.txt"
     lang = (query.get("lang", ["original"])[0] or "original").strip().lower()
+    points = (query.get("points", ["0"])[0] or "0").strip().lower() in ("1", "true", "yes")
     try:
       text = raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -240,7 +241,7 @@ class Handler(BaseHTTPRequestHandler):
     from series_summary import note_from_transcript, word_count
 
     try:
-      note = note_from_transcript(text, name, lang=lang)
+      note = note_from_transcript(text, name, lang=lang, points=points)
     except BeautifyError as exc:
       self._send_json(400, {"ok": False, "error": str(exc)})
       return
