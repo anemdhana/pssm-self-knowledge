@@ -367,7 +367,9 @@ def _language_rule(lang: str) -> str:
         )
     return (
         "\nLanguage: write in the same language as the spoken captions "
-        "(English, Telugu, Kannada, or Hindi). Do not translate.\n"
+        "(English, Telugu, Kannada, or Hindi). Do not translate. "
+        "If the captions are Telugu, write Telugu script only. "
+        "Do not write English sentences. A spoken English term may stay in Telugu script.\n"
     )
 
 
