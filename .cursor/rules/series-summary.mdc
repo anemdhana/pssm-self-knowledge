@@ -1,0 +1,19 @@
+---
+description: Newsletter series card and Read more come from scripts/series_summary.py
+alwaysApply: true
+---
+
+# Series summary
+
+When a set of class transcripts needs one newsletter card and one Read more, run `scripts/series_summary.py`. Do not write that card or Read more by hand.
+
+```powershell
+python scripts/series_summary.py class-01.txt class-02.txt --title "Series title"
+python scripts/series_summary.py class-01.txt class-02.txt --title "Series title" --lang en -o series.html
+```
+
+- Pass the transcripts in class order.
+- Card stays at or under 75 words. Read more stays at or under 250 and states each class once.
+- The script writes HTML and Markdown. Share both.
+- Original language is the default. Use `--lang en` or `--lang hi` only when a translation was asked for.
+- The same flow is the Tools page **Series summary** (`http://127.0.0.1:8766/#tools`).

@@ -27,6 +27,8 @@ python serve.py
 
 The top menu **Tools** page takes a YouTube captions **`.txt`** file. **Format the reading** keeps every original word (punctuation + paragraphs) and downloads one HTML file. **Beautify** shapes a pleasant full reading or newsletter blurb (word limit defaults 2500 / 450) and downloads one HTML file per checked output language: original transcript language (checked by default), English (`…-en.html`), and/or Hindi (`…-hi.html`). Optional **Speaker only** keeps one speaker from multi-speaker captions. Use `scripts/article_reading.py --fragment` later if you want a site fragment under `content/readings/`.
 
+**Series summary** (Tools menu) takes a list of class transcripts. Add them one by one, or drop the whole set. It writes one card (at most 75 words) and one Read more block (at most 250 words, each class stated once), and downloads both HTML and Markdown.
+
 Put a free key from [Google AI Studio](https://aistudio.google.com/apikey) in `.env` as `GEMINI_API_KEY`. The CLI still works:
 
 ```powershell
@@ -35,6 +37,7 @@ python scripts/beautify_reading.py captions.txt --mode beautify
 python scripts/beautify_reading.py captions.txt --mode beautify --lang en
 python scripts/beautify_reading.py captions.txt --mode beautify --lang hi
 python scripts/beautify_reading.py captions.txt --mode beautify --blurb --words 450
+python scripts/series_summary.py class-01.txt class-02.txt --title "Series title"
 ```
 
 This step runs on the local server. The published GitHub Pages site does not call the model.
@@ -64,5 +67,6 @@ pssm-self-knowledge/
   serve.py
   scripts/build_site.py
   scripts/beautify_reading.py
+  scripts/series_summary.py
   scripts/article_reading.py
 ```

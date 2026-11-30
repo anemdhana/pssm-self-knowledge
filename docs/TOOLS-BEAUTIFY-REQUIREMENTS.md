@@ -101,6 +101,16 @@ Beautify is **not** the faithful punctuation pass.
 3. Few pull-out quotes.
 4. Downloads one HTML file per checked output language.
 
+## Series summary
+
+A second Tools page, **Series summary**, takes several class transcripts in order.
+
+1. Add `.txt` files one by one, or drop the whole set. Order can be moved up or down.
+2. Each long transcript becomes a short class note. A note already under about 180 words is kept when the language stays original.
+3. One card (at most **75** words) and one Read more (at most **250** words) cover every class once, in that order. The card is the invitation.
+4. Download HTML and Markdown. Language is original, English, or Hindi.
+5. Do not invent teachings that are not in the transcripts.
+
 ## Optional later
 
 - More output languages beyond English / Hindi.

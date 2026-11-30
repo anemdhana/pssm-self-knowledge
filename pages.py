@@ -102,6 +102,8 @@ def render(rel: str) -> str | None:
     catalog = load_catalog()
     if rel in ("", "index.html"):
         return _shell(catalog)
+    if rel == "tools/series.html":
+        return _series_summary(rel)
     series = _series_index(rel, catalog)
     if series:
         return _series(rel, catalog, series)
@@ -500,6 +502,45 @@ def _tools(rel: str) -> str:
     </div>
     <script src="{prefix}tools.js"></script>"""
     return _document("en", "Tools · Self Knowledge", prefix, inner)
+
+
+def _series_summary(rel: str) -> str:
+    prefix = _prefix(rel)
+    inner = f"""    <div class="hub-card tool-card">
+      <h1>Series summary</h1>
+      <p class="lede">Add class transcripts one by one, or drop the whole set. The card stays within 75 words. Read more stays within 250 and states each class once.</p>
+      <form class="tool-form" id="series">
+        <div class="tool-grid">
+          <div class="tool-drop" id="series-drop">
+            <p>Drop .txt transcripts here, or add them one by one.</p>
+            <label class="tool-file-btn" for="series-files">Add transcripts</label>
+            <input id="series-files" type="file" accept=".txt,.md,text/plain,text/markdown" multiple hidden>
+          </div>
+          <ul class="tool-files" id="series-list"></ul>
+          <div class="tool-field">
+            <label for="series-title">Series title <span class="tool-hint">optional</span></label>
+            <input id="series-title" name="title" type="text" placeholder="e.g. Patriji Jnana Saaram">
+          </div>
+          <div class="tool-field">
+            <label for="series-lang">Language</label>
+            <select id="series-lang" name="lang">
+              <option value="original" selected>Original</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+            </select>
+          </div>
+          <div class="tool-field tool-field--actions">
+            <div class="tool-actions tool-actions--prepare">
+              <button type="button" id="series-btn" disabled>Summarize</button>
+              <button type="button" class="tool-secondary" id="series-clear">Clear list</button>
+            </div>
+            <p class="tool-status" id="series-status" role="status"></p>
+          </div>
+        </div>
+      </form>
+    </div>
+    <script src="{prefix}series.js"></script>"""
+    return _document("en", "Series summary · Self Knowledge", prefix, inner)
 
 
 

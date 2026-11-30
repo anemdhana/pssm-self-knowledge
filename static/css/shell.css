@@ -708,6 +708,70 @@ body.in-pane .site-header {
   color: #8a3a2b;
 }
 
+.tool-drop {
+  grid-column: 1 / -1;
+  border: 1px dashed rgba(47, 36, 28, 0.35);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  background: rgba(255, 248, 235, 0.7);
+  text-align: center;
+}
+
+.tool-drop p {
+  margin: 0 0 0.55rem;
+  font-size: 14px;
+}
+
+.tool-drop.is-over {
+  border-color: #ba7a3a;
+  background: #fff8eb;
+}
+
+.tool-file-btn {
+  display: inline-block;
+  border: 1px solid #2f241c;
+  border-radius: 999px;
+  background: #2f241c;
+  color: #f7efe3;
+  font-size: 14px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+.tool-files {
+  grid-column: 1 / -1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tool-files:empty {
+  display: none;
+}
+
+.tool-files li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.45rem;
+  align-items: center;
+  margin: 0 0 0.35rem;
+  font-size: 13px;
+}
+
+.tool-file-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tool-form button.tool-mini {
+  padding: 2px 8px;
+  font-size: 12px;
+  background: transparent;
+  color: #2f241c;
+  border-color: rgba(47, 36, 28, 0.35);
+}
+
 @media (max-width: 720px) {
   .tool-grid,
   .tool-field--options {

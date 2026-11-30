@@ -137,6 +137,12 @@ class Handler(BaseHTTPRequestHandler):
     if parsed.path == "/api/beautify":
       self._post_beautify(parsed)
       return
+    if parsed.path == "/api/series-note":
+      self._post_series_note(parsed)
+      return
+    if parsed.path == "/api/series":
+      self._post_series()
+      return
     self._send_json(404, {"ok": False, "error": "Not found"})
 
   def _read_body(self, max_bytes: int = 1_500_000) -> bytes | None:
@@ -212,6 +218,68 @@ class Handler(BaseHTTPRequestHandler):
       },
     )
 
+  def _scripts_path(self) -> None:
+    scripts = str(ROOT / "scripts")
+    if scripts not in sys.path:
+      sys.path.insert(0, scripts)
+
+  def _post_series_note(self, parsed: urllib.parse.ParseResult) -> None:
+    raw = self._read_body(4_000_000)
+    if raw is None:
+      return
+    query = urllib.parse.parse_qs(parsed.query)
+    name = query.get("name", ["class.txt"])[0] or "class.txt"
+    lang = (query.get("lang", ["original"])[0] or "original").strip().lower()
+    try:
+      text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+      self._send_json(400, {"ok": False, "error": "The file must be UTF-8 text."})
+      return
+    self._scripts_path()
+    from beautify_reading import BeautifyError
+    from series_summary import note_from_transcript, word_count
+
+    try:
+      note = note_from_transcript(text, name, lang=lang)
+    except BeautifyError as exc:
+      self._send_json(400, {"ok": False, "error": str(exc)})
+      return
+    self._send_json(200, {"ok": True, "name": name, "text": note, "words": word_count(note)})
+
+  def _post_series(self) -> None:
+    raw = self._read_body(4_000_000)
+    if raw is None:
+      return
+    try:
+      payload = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+      self._send_json(400, {"ok": False, "error": "Send the class notes as JSON."})
+      return
+    if not isinstance(payload, dict):
+      self._send_json(400, {"ok": False, "error": "Send the class notes as JSON."})
+      return
+    notes = payload.get("notes") or []
+    if not isinstance(notes, list):
+      self._send_json(400, {"ok": False, "error": "Notes must be a list."})
+      return
+    title = str(payload.get("title") or "")
+    lang = str(payload.get("lang") or "original")
+    self._scripts_path()
+    from beautify_reading import BeautifyError
+    from series_summary import summarize_notes
+
+    prepared = []
+    for item in notes:
+      if not isinstance(item, dict):
+        continue
+      prepared.append({"name": str(item.get("name") or ""), "text": str(item.get("text") or "")})
+    try:
+      result = summarize_notes(prepared, title=title, lang=lang)
+    except BeautifyError as exc:
+      self._send_json(400, {"ok": False, "error": str(exc)})
+      return
+    self._send_json(200, {"ok": True, **result})
+
 
 def normalize_page(page: str) -> str:
   page = urllib.parse.unquote(page.split("?", 1)[0].split("#", 1)[0])
@@ -238,6 +306,10 @@ def page_gen(page: str) -> str:
     keys.extend(key for key in mtimes if key.startswith("content/" + folder + "/"))
   if rel == "index.html":
     keys.append("static/shell.js")
+  if rel == "tools/series.html":
+    keys.append("static/series.js")
+  if rel in ("tools/index.html", "tools/"):
+    keys.append("static/tools.js")
   parts = [str(boot)]
   for key in sorted(set(keys)):
     parts.append(f"{key}:{mtimes.get(key, 0)}")
