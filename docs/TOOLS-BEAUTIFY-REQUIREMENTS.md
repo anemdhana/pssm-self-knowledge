@@ -107,7 +107,7 @@ A second Tools page, **Series summary**, takes several class transcripts in orde
 
 1. Add `.txt` files one by one, or drop the whole set. Order can be moved up or down.
 2. Each long transcript becomes a short class note. A note already under about 180 words is kept when the language stays original.
-3. One card (at most **75** words) and one Read more cover every class once, in that order. The card is the invitation. The Read more ceiling follows series weight: about **32** words a class, the density of a 287-word nine-day sample, with a floor of **140** and a cap of **450**. The writing uses that room for the important points.
+3. One card (at most **75** words) and one Read more cover every class once, in that order. The card is the invitation. The Read more ceiling follows series weight: about **32** words a class, the density of a 287-word nine-day sample, with a floor of **140** and a cap of **450**. The Read more must reach at least 90 percent of that ceiling, so the important points are developed and the piece does not stop early.
 4. Download HTML and Markdown. Language is original, English, or Hindi.
 5. Do not invent teachings that are not in the transcripts.
 

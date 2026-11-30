@@ -508,7 +508,7 @@ def _series_summary(rel: str) -> str:
     prefix = _prefix(rel)
     inner = f"""    <div class="hub-card tool-card">
       <h1>Series summary</h1>
-      <p class="lede">Add class transcripts one by one, or drop the whole set. The card stays within 75 words. The Read more ceiling follows the series, about 32 words a class, and states each class once.</p>
+      <p class="lede">Add class transcripts one by one, or drop the whole set. The card stays within 75 words. The Read more ceiling follows the series, and the piece stays near that ceiling.</p>
       <form class="tool-form" id="series">
         <div class="tool-grid">
           <div class="tool-drop" id="series-drop">

@@ -13,7 +13,7 @@ python scripts/series_summary.py class-01.txt class-02.txt --title "Series title
 ```
 
 - Pass the transcripts in class order.
-- Card stays at or under 75 words. The Read more ceiling follows series weight: about 32 words a class (the 287-word Devi Navaratri sample), floor 140, cap 450. Use that room for each class's important point.
+- Card stays at or under 75 words. The Read more ceiling follows series weight: about 32 words a class (the 287-word Devi Navaratri sample), floor 140, cap 450. The Read more must reach at least 90 percent of that ceiling.
 - The script writes HTML and Markdown. Share both.
 - Original language is the default. Use `--lang en` or `--lang hi` only when a translation was asked for.
 - The same flow is the Tools page **Series summary** (`http://127.0.0.1:8766/#tools`).

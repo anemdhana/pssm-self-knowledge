@@ -27,7 +27,7 @@ python serve.py
 
 The top menu **Tools** page takes a YouTube captions **`.txt`** file. **Format the reading** keeps every original word (punctuation + paragraphs) and downloads one HTML file. **Beautify** shapes a pleasant full reading or newsletter blurb (word limit defaults 2500 / 450) and downloads one HTML file per checked output language: original transcript language (checked by default), English (`…-en.html`), and/or Hindi (`…-hi.html`). Optional **Speaker only** keeps one speaker from multi-speaker captions. Use `scripts/article_reading.py --fragment` later if you want a site fragment under `content/readings/`.
 
-**Series summary** (Tools menu) takes a list of class transcripts. Add them one by one, or drop the whole set. It writes one card (at most 75 words) and one Read more block. The Read more ceiling follows the series: about 32 words a class, floor 140, cap 450. Each class is stated once. It downloads both HTML and Markdown.
+**Series summary** (Tools menu) takes a list of class transcripts. Add them one by one, or drop the whole set. It writes one card (at most 75 words) and one Read more block. The Read more ceiling follows the series: about 32 words a class, floor 140, cap 450, and the piece must reach at least 90 percent of that ceiling. Each class is stated once. It downloads both HTML and Markdown.
 
 Put a free key from [Google AI Studio](https://aistudio.google.com/apikey) in `.env` as `GEMINI_API_KEY`. The CLI still works:
 
