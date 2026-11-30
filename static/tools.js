@@ -1,7 +1,4 @@
 (function () {
-  var DEFAULT_FULL = 2500;
-  var DEFAULT_BLURB = 450;
-
   var form = document.getElementById("beautify");
   if (!form) return;
 
@@ -9,20 +6,12 @@
   var fileInput = document.getElementById("captions-file");
   var speakerInput = document.getElementById("speaker-only");
   var blurbInput = document.getElementById("blurb-content");
-  var wordsInput = document.getElementById("word-limit");
   var formatBtn = document.getElementById("format-btn");
   var beautifyBtn = document.getElementById("beautify-btn");
-
-  var wordsTouched = false;
 
   function setStatus(message, isError) {
     status.textContent = message;
     status.className = "tool-status" + (isError ? " is-error" : "");
-  }
-
-  function applyWordDefault() {
-    if (wordsTouched) return;
-    wordsInput.value = blurbInput.checked ? DEFAULT_BLURB : DEFAULT_FULL;
   }
 
   function setBusy(busy) {
@@ -85,16 +74,6 @@
       setStatus("Check at least one output language.", true);
       return;
     }
-    var words = null;
-    if (mode === "beautify") {
-      var wordsRaw = (wordsInput.value || "").trim();
-      words = wordsRaw === "" ? null : parseInt(wordsRaw, 10);
-      if (wordsRaw !== "" && (!words || words < 50 || words > 20000)) {
-        setStatus("Enter a word limit between 50 and 20000, or leave it empty.", true);
-        return;
-      }
-    }
-
     setBusy(true);
     setStatus(
       mode === "format"
@@ -117,7 +96,6 @@
       query += "&lang=" + encodeURIComponent(lang);
     });
     if (speaker) query += "&speaker=" + encodeURIComponent(speaker);
-    if (words !== null) query += "&words=" + encodeURIComponent(String(words));
 
     file
       .text()
@@ -169,11 +147,6 @@
         setBusy(false);
       });
   }
-
-  blurbInput.addEventListener("change", applyWordDefault);
-  wordsInput.addEventListener("input", function () {
-    wordsTouched = true;
-  });
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();

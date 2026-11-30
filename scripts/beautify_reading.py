@@ -5,7 +5,7 @@ Uses the free Gemini API. Full reading or newsletter blurb (Tools UI / flags),
 matching site pieces such as Dr. Lakshmi Newton’s birthday speech.
 
   python scripts/beautify_reading.py captions.txt
-  python scripts/beautify_reading.py captions.txt --blurb --words 450
+  python scripts/beautify_reading.py captions.txt --blurb
   python scripts/beautify_reading.py captions.txt -o reading.html
 
 Set GEMINI_API_KEY in a .env file next to this repository.
@@ -33,9 +33,6 @@ FREE_MODELS = (
     "gemini-2.5-flash-lite",
 )
 MAX_CHARS = 400_000
-DEFAULT_WORDS_FULL = 2500
-DEFAULT_WORDS_BLURB = 450
-
 SYSTEM_FORMAT = """Format YouTube captions into a FULL spoken reading for Kindle.
 
 This is FORMAT, not beautify: keep every original word exactly. Only add punctuation and paragraph breaks.
@@ -310,8 +307,8 @@ def _length_rule(word_limit: int | None, *, blurb: bool) -> str:
     if word_limit is None:
         if blurb:
             return (
-                "Length: keep a short newsletter blurb arc without a hard word cap, "
-                "but stay concise (prefer under about 800 words). Do not invent filler."
+                "Cover every important teaching. Do not drop one to stay short. "
+                "Stay at or under 450 words. There is no target length. Do not add filler."
             )
         return (
             "Length: cover the full source content. Do not shorten for a word budget. "
@@ -641,10 +638,7 @@ def main(argv: list[str] | None = None) -> int:
         "--words",
         type=int,
         default=None,
-        help=(
-            f"Beautify word limit (UI prefills {DEFAULT_WORDS_FULL} / {DEFAULT_WORDS_BLURB}; "
-            "omit for no hard cap; ignored for format)"
-        ),
+        help="Optional Beautify ceiling. Omit it to cover the teaching. Ignored for format.",
     )
     parser.add_argument(
         "--lang",

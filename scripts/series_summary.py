@@ -6,11 +6,9 @@ Uses the same Gemini path as beautify_reading.py.
   python scripts/series_summary.py a.txt b.txt --title "Patriji Jnana Saaram"
   python scripts/series_summary.py a.txt b.txt --lang en -o series.html
 
-The card stays at or under 75 words. The Read more ceiling follows the
-weight of the series: about 32 words a class, the density of the 287-word
-Devi Navaratri sample, with a floor of 140 and a cap of 450. The Read more
-must land in the top of that ceiling, at least 90 percent of it. Every
-class is stated once, in the order the files were given.
+The card stays at or under 75 words. The Read more covers every teaching
+and lands between 1200 and 1500 words, close to 1500. Every class is
+stated once, in the order the files were given.
 """
 
 from __future__ import annotations
@@ -32,10 +30,9 @@ from beautify_reading import (
 )
 
 CARD_LIMIT = 75
-WORDS_PER_CLASS = 32
-READ_FLOOR = 140
-READ_CAP = 450
-NOTE_LIMIT = 120
+READ_FLOOR = 1200
+READ_CAP = 1500
+NOTE_LIMIT = 280
 NOTE_KEEP = 180
 MAX_CLASSES = 30
 
@@ -47,14 +44,13 @@ def word_count(text: str) -> int:
 
 
 def read_ceiling(class_count: int) -> int:
-    """Read more ceiling from series weight. Nine classes land near 288 words."""
-    count = max(1, class_count)
-    return min(READ_CAP, max(READ_FLOOR, WORDS_PER_CLASS * count))
+    """Upper bound. Coverage uses the room and stays under this cap."""
+    return READ_CAP
 
 
 def read_minimum(ceiling: int) -> int:
-    """Stay near the ceiling. A short draft that only names each class is too thin."""
-    return max(1, (ceiling * 9) // 10)
+    """Lower bound of the coverage band. The piece should come close to the ceiling."""
+    return READ_FLOOR if ceiling == READ_CAP else max(1, (ceiling * 9) // 10)
 
 
 def _plain(raw: str) -> str:
@@ -120,20 +116,23 @@ def split_card_and_readmore(raw: str) -> tuple[str, str]:
 def _note_prompt(lang: str, *, points: bool = False) -> str:
     if points:
         length = (
-            "Cover every important teaching in this class. "
-            "Give each teaching its own paragraph, in the order given.\n"
+            "Cover every important teaching in this class. Do not drop one.\n"
+            "Give each teaching its own paragraph, in the order given. "
+            "State the teaching itself, not a label for it.\n"
             "Separate the paragraphs with a blank line. Start each paragraph with its number: 1. 2. 3.\n"
-            f"Each paragraph is about {WORDS_PER_CLASS} words and develops that teaching.\n"
             "Do not merge the teachings into one paragraph. Do not stop after the first teaching.\n"
-            f"At most {READ_CAP} words."
+            f"Develop each teaching. A label is too thin. Stay at or under {READ_CAP} words."
         )
     else:
-        length = f"Length: at most {NOTE_LIMIT} words. One or two short paragraphs."
+        length = (
+            "Cover every important teaching in enough detail to retell it. Do not drop one.\n"
+            f"A one-line label is too thin. Use up to {NOTE_LIMIT} words. Do not pad past the teaching."
+        )
     return f"""Write a newsletter note for ONE class from this transcript.
 
 Third person. Do not invent teachings or events that are not in the transcript.
 Do not name the speaker, host, or volunteer. Do not write that someone said or explained the teaching. Write the teaching itself.
-Ignore timestamps, the host welcome, the meditation, and the closing question session. Keep a question that is part of the teaching.
+Ignore timestamps, the host welcome, the guided meditation and its breath instructions, and the closing question session. Keep a question that is part of the teaching.
 State the teaching of this class.
 {_language_rule_for(lang)}
 {length}
@@ -194,8 +193,7 @@ def note_from_transcript(
     user = f"Class transcript:\n\n{cleaned}"
     prompt = _note_prompt(output_lang, points=points)
     note = _plain(_gemini(user, key, prompt))
-    ceiling = READ_CAP if points else NOTE_KEEP
-    target = READ_CAP if points else NOTE_LIMIT
+    ceiling = READ_CAP if points else NOTE_LIMIT
     if word_count(note) > ceiling:
         keep = (
             "Keep every teaching as its own numbered paragraph."
@@ -204,7 +202,7 @@ def note_from_transcript(
         )
         note = _plain(
             _gemini(
-                f"This note is {word_count(note)} words. Rewrite it under {target} words. "
+                f"This note is {word_count(note)} words. Rewrite it under {ceiling} words. "
                 f"{keep} Do not add anything.\n\n{note}",
                 key,
                 prompt,
@@ -223,23 +221,18 @@ def _series_prompt(
     *,
     unit: str = "class",
 ) -> str:
-    per_min = max(12, read_min // max(1, class_count))
-    per_max = max(per_min, read_limit // max(1, class_count))
     if unit == "teaching":
         source = (
-            "The blocks are the teachings of one class, in the order given. "
-            "State each teaching once in the Read more.\n"
+            "The blocks are the teachings of one class, in the order given.\n"
             f"The Read more is exactly {class_count} paragraphs, one per teaching, in order.\n"
-            f"Each paragraph is {per_min} to {per_max} words and develops that teaching from the notes.\n"
-            "Do not call the teachings separate classes.\n"
-            "One short sentence per teaching is too thin."
+            "Write each teaching itself. Do not reduce it to a label. Do not drop one.\n"
+            "Do not call the teachings separate classes."
         )
     else:
         source = (
-            "Keep the classes in the order given. State each class once in the Read more.\n"
+            "Keep the classes in the order given.\n"
             f"The Read more is exactly {class_count} paragraphs, one per class, in order.\n"
-            f"Each paragraph is {per_min} to {per_max} words and develops that class's important point from the notes.\n"
-            "One short sentence per class is too thin."
+            "Write each class's teaching itself. Do not reduce it to a label. Do not drop one."
         )
     return f"""You are writing one newsletter series block from several class notes.
 
@@ -247,8 +240,8 @@ Third person. Do not invent teachings or events that are not in the notes.
 Do not name any speaker, host, or volunteer. Do not write that a person said, explained, or taught the point. Write the teaching itself.
 {source}
 The card is an invitation. It does not list every teaching. Write the card in the same language as the Read more.
-The Read more total must be at least {read_min} words and at most {read_limit} words.
-Do not add filler that is not in the notes.
+The Read more is {read_min} to {read_limit} words and comes close to {read_limit}.
+Use that room to cover every teaching from the notes. Do not drop one. Do not invent teachings. Do not add filler.
 {_language_rule_for(lang)}
 Return exactly this shape, with these two marker lines and nothing else:
 
@@ -256,7 +249,7 @@ CARD
 <one paragraph, at most {CARD_LIMIT} words>
 
 READMORE
-<{class_count} paragraphs, each {per_min} to {per_max} words, no headings>
+<{class_count} paragraphs, one per block, no headings>
 """
 
 
@@ -324,38 +317,38 @@ def summarize_notes(
     minimum = read_minimum(ceiling)
     user = (
         f"There are {len(cleaned)} {pieces}. "
-        f"The Read more must be at least {minimum} words and at most {ceiling} words. "
-        f"Develop the important point of every {piece} once, in this order.\n\n"
+        f"Cover every {piece}. The Read more is {minimum} to {ceiling} words "
+        f"and comes close to {ceiling}.\n\n"
         + "\n\n".join(blocks)
     )
     class_count = len(cleaned)
-    per_min = max(12, minimum // class_count)
-    per_max = max(per_min, ceiling // class_count)
     card, read_more = _ask_series(
         user, key, output_lang, ceiling, minimum, class_count, unit=unit
     )
     for _ in range(3):
         card_words_now = word_count(card)
         read_words_now = word_count(read_more)
-        if card_words_now <= CARD_LIMIT and minimum <= read_words_now <= ceiling:
+        read_parts = [part for part in re.split(r"\n\s*\n", read_more.strip()) if part.strip()]
+        missing = len(read_parts) < class_count
+        if card_words_now <= CARD_LIMIT and minimum <= read_words_now <= ceiling and not missing:
             break
         print(
-            f"Read more {read_words_now} words, rewriting toward {minimum}–{ceiling}…",
+            f"Read more {read_words_now} words, {len(read_parts)} paragraphs, "
+            f"band {minimum}–{ceiling}…",
             file=sys.stderr,
             flush=True,
         )
-        if read_words_now < minimum:
+        if read_words_now < minimum or missing:
             guidance = (
-                f"The Read more is only {read_words_now} words. "
-                f"Write {class_count} paragraphs of {per_min} to {per_max} words each. "
-                f"The total must be {minimum} to {ceiling} words. "
-                f"Expand every thin paragraph from the notes. Do not name speakers. Do not invent teachings."
+                f"The Read more is {read_words_now} words in {len(read_parts)} paragraphs. "
+                f"Write exactly {class_count} paragraphs. "
+                f"Bring it into {minimum}–{ceiling} words, close to {ceiling}, "
+                f"by developing every {piece} from the notes. Do not drop one. Do not invent."
             )
         elif read_words_now > ceiling:
             guidance = (
                 f"The Read more is {read_words_now} words. "
-                f"Rewrite it as {class_count} paragraphs of {per_min} to {per_max} words each, "
-                f"total {minimum} to {ceiling} words. Keep every {piece}'s point. Do not add teachings."
+                f"Bring it into {minimum}–{ceiling} words without dropping a {piece}. Do not add filler."
             )
         else:
             guidance = f"The card is {card_words_now} words. Keep it at or under {CARD_LIMIT} words."
@@ -389,10 +382,11 @@ def summarize_notes(
     warning = ""
     card_words = word_count(card)
     read_words = word_count(read_more)
+    minimum = read_minimum(ceiling)
     if card_words > CARD_LIMIT or read_words > ceiling or read_words < minimum:
         warning = (
             f"Card {card_words} words (limit {CARD_LIMIT}). "
-            f"Read more {read_words} words (range {minimum}–{ceiling})."
+            f"Read more {read_words} words (band {minimum}–{ceiling})."
         )
     stem = _slug(series_title) + "-card-and-read-more"
     if output_lang == "en":
@@ -406,7 +400,7 @@ def summarize_notes(
         "markdown_filename": stem + ".md",
         "card_words": card_words,
         "read_words": read_words,
-        "read_minimum": minimum,
+        "read_minimum": read_minimum(ceiling),
         "read_ceiling": ceiling,
         "warning": warning,
         "title": series_title,
@@ -472,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
     print(markdown_path)
     print(
         f"card {result['card_words']}  read more {result['read_words']}  "
-        f"range {result['read_minimum']}–{result['read_ceiling']}"
+        f"band {result['read_minimum']}–{result['read_ceiling']}"
     )
     if result["warning"]:
         print(result["warning"], file=sys.stderr)

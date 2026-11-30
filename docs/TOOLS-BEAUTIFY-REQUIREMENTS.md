@@ -33,14 +33,14 @@ Reference process notes: `docs/Prompt.txt`.
 
 ## Actors
 
-- **Editor / sevak** — uploads captions, chooses Format or Beautify (and blurb / word limit / speaker), downloads HTML when ready.
+- **Editor / sevak** — uploads captions, chooses Format or Beautify (and blurb / speaker), downloads HTML when ready.
 
 ## End-to-end flow
 
 1. Choose a captions `.txt` file.
 2. Either:
    - **Format the reading** → faithful punctuation HTML → **download**; or
-   - Set output language / Blurb / Word limit / Speaker as needed → **Beautify** → shaped HTML → **download**.
+   - Set output language / Blurb / Speaker as needed → **Beautify** → shaped HTML → **download**.
 3. Open the downloaded file locally; place into the site later if needed.
 
 ## Tools UI — prepare
@@ -57,15 +57,11 @@ Reference process notes: `docs/Prompt.txt`.
    - Downloads one HTML file per checked language.  
    - Ignored for **Format the reading** (always original language).
 4. **Blurb content** — checkbox (applies to **Beautify** only).  
-   - Unchecked → beautified full reading.  
-   - Checked → newsletter blurb.  
+   - Unchecked → beautified full reading, covering the spoken arc.  
+   - Checked → newsletter blurb. It covers every teaching and stays within **450** words.  
    - Ignored for **Format the reading**.
-5. **Word limit** — number field (applies to **Beautify** only).  
-   - Prefill **2500** (full beautify) / **450** (blurb).  
-   - Empty → no hard cap (blurb still stays concise, prefer under ~800).  
-   - Ignored for **Format the reading** (always full spoken content of the selected speaker / file).
-6. **Format the reading** — faithful method; downloads HTML.
-7. **Beautify** — shaped full reading or blurb; downloads one HTML file per checked language.
+5. **Format the reading** — faithful method; downloads HTML.
+6. **Beautify** — shaped full reading or blurb; downloads one HTML file per checked language.
 
 ## Format the reading (must)
 
@@ -90,14 +86,14 @@ Beautify is **not** the faithful punctuation pass.
 2. Speaker’s voice; short breath-like paragraphs; stories as beats; pull-out dialogue with connective lines.
 3. May lightly smooth awkward caption grammar for pleasant Kindle reading — **same ideas and order**, same language — but it is allowed to shape sentences for reading comfort (unlike Format).
 4. Sparse bold (names / key terms) and italic where helpful.
-5. Word limit when set ≈ ceiling; empty = full arc without a hard cap.
+5. Cover the full spoken arc. There is no word-limit field.
 6. No section headings.
 7. Downloads one HTML file per checked output language.
 
 ### Beautify — blurb (Blurb checked)
 
 1. Third-person newsletter blurb; excite the reader about what happened; stay true to content (`Prompt.txt` blurb variation).
-2. Default word limit **450**; process allows under ~**800** if raised.
+2. Cover every teaching. Stay within **450** words. Length is not a target.
 3. Few pull-out quotes.
 4. Downloads one HTML file per checked output language.
 
@@ -106,8 +102,8 @@ Beautify is **not** the faithful punctuation pass.
 A second Tools page, **Series summary**, takes several class transcripts in order.
 
 1. Add `.txt` files one by one, or drop the whole set. Order can be moved up or down.
-2. Each long transcript becomes a short class note. A note already under about 180 words is kept when the language stays original.
-3. One card (at most **75** words) and one Read more cover every class once, in that order. The card is the invitation. The Read more ceiling follows series weight: about **32** words a class, the density of a 287-word nine-day sample, with a floor of **140** and a cap of **450**. The Read more must reach at least 90 percent of that ceiling, so the important points are developed and the piece does not stop early. One transcript uses the same weight: one paragraph for each important teaching in that class, and the ceiling follows how many teachings the class holds.
+2. Each transcript becomes a class note that keeps the teachings. A note already under about 180 words is kept when the language stays original.
+3. One card (at most **75** words) and one Read more cover every class once, in that order. The card is the invitation. The Read more covers every teaching and stays at or under **450** words. Length is not a target. One transcript uses one paragraph for each important teaching in that class.
 4. Download HTML and Markdown. Language is original, English, or Hindi.
 5. Do not invent teachings that are not in the transcripts.
 
@@ -125,7 +121,7 @@ A second Tools page, **Series summary**, takes several class transcripts in orde
 - [x] `.txt` captions input.
 - [x] **Format the reading** = every word kept; punctuation + paragraphs; download HTML.
 - [x] **Beautify** = different prompt/behaviour (shaped full reading or blurb); download one HTML per checked language (original default / English / Hindi).
-- [x] Blurb + word limit apply to Beautify only.
+- [x] Blurb applies to Beautify only. A blurb covers the teachings and stays within 450 words.
 - [x] Optional Speaker only field filters multi-speaker captions when set.
 - [x] No save-to-readings popup; download only.
 - [ ] Language and meaning preserved; no invented teaching.

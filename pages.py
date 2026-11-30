@@ -485,10 +485,6 @@ def _tools(rel: str) -> str:
               <input id="blurb-content" name="blurb" type="checkbox">
               <span>Blurb</span>
             </label>
-            <div class="tool-words">
-              <label for="word-limit">Word limit <span class="tool-hint">empty = full</span></label>
-              <input id="word-limit" name="words" type="number" min="50" max="20000" step="50" value="2500" placeholder="No hard cap">
-            </div>
           </div>
           <div class="tool-field tool-field--actions">
             <div class="tool-actions tool-actions--prepare">
@@ -508,7 +504,7 @@ def _series_summary(rel: str) -> str:
     prefix = _prefix(rel)
     inner = f"""    <div class="hub-card tool-card">
       <h1>Series summary</h1>
-      <p class="lede">Add class transcripts one by one, or drop the whole set. The card stays within 75 words. The Read more ceiling follows the series, and the piece stays near that ceiling.</p>
+      <p class="lede">Add class transcripts one by one, or drop the whole set. The card stays within 75 words. The Read more covers every teaching and stays within 450 words.</p>
       <form class="tool-form" id="series">
         <div class="tool-grid">
           <div class="tool-drop" id="series-drop">

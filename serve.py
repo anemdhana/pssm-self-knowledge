@@ -173,14 +173,6 @@ class Handler(BaseHTTPRequestHandler):
         part = part.strip().lower()
         if part:
           langs.append(part)
-    words_raw = (query.get("words", [""])[0] or "").strip()
-    word_limit = None
-    if mode == "beautify" and words_raw:
-      try:
-        word_limit = int(words_raw)
-      except ValueError:
-        self._send_json(400, {"ok": False, "error": "Word limit must be a whole number."})
-        return
     try:
       text = raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -197,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
         source_name=name or "reading.txt",
         mode=mode,
         blurb=blurb,
-        word_limit=word_limit,
+        word_limit=None,
         speaker=speaker or None,
         langs=langs,
       )

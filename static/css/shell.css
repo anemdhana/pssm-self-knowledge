@@ -630,14 +630,8 @@ body.in-pane .site-header {
 }
 
 .tool-field--options {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 0.55rem 0.9rem;
-  align-items: end;
-}
-
-.tool-words label {
-  margin-bottom: 0.3rem;
+  display: flex;
+  align-items: center;
 }
 
 .tool-form label.tool-check {
