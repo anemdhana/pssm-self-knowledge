@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Series summary
 
-When a set of class transcripts needs one newsletter card and one Read more, run `scripts/series_summary.py`. Do not write that card or Read more by hand.
+When a set of class transcripts needs one newsletter card and one Read more outside Quantum Life University, run `scripts/series_summary.py`. For QLU, use `scripts/qlu_summary.py`. Do not write that card or Read more by hand.
 
 ```powershell
 python scripts/series_summary.py class-01.txt class-02.txt --title "Series title"

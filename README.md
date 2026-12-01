@@ -29,6 +29,8 @@ The top menu **Tools** page takes a YouTube captions **`.txt`** file. **Format t
 
 **Series summary** (Tools menu) takes a list of class transcripts. Add them one by one, or drop the whole set. It writes one card (at most 75 words) and one Read more block. The Read more covers every teaching and stays within 450 words. Each class is stated once. It downloads both HTML and Markdown.
 
+**QLU summary** (Tools menu) is the Quantum Life University newsletter path. Same drop-in list of transcripts. The card stays within 75 words. The Read more covers every teaching and stays close to 500 words (450–500). It downloads both HTML and Markdown.
+
 Put a free key from [Google AI Studio](https://aistudio.google.com/apikey) in `.env` as `GEMINI_API_KEY`. The CLI still works:
 
 ```powershell
@@ -38,6 +40,7 @@ python scripts/beautify_reading.py captions.txt --mode beautify --lang en
 python scripts/beautify_reading.py captions.txt --mode beautify --lang hi
 python scripts/beautify_reading.py captions.txt --mode beautify --blurb
 python scripts/series_summary.py class-01.txt class-02.txt --title "Series title"
+python scripts/qlu_summary.py class-01.txt class-02.txt --title "QLU series"
 ```
 
 This step runs on the local server. The published GitHub Pages site does not call the model.

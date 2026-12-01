@@ -1,0 +1,21 @@
+---
+description: QLU newsletter card and Read more come from scripts/qlu_summary.py
+alwaysApply: true
+---
+
+# QLU summary
+
+When a Quantum Life University class or series needs one newsletter card and one Read more, run `scripts/qlu_summary.py`. Do not write that card or Read more by hand. Do not use `scripts/series_summary.py` for QLU.
+
+```powershell
+python scripts/qlu_summary.py class-01.txt class-02.txt --title "Series title"
+python scripts/qlu_summary.py class-01.txt --title "Class title" -o class.html
+```
+
+- Pass the transcripts in class order.
+- Card stays at or under 75 words. The Read more covers every teaching and stays close to a 500 word ceiling, in the 450–500 band.
+- One class uses the same script with one transcript. Its Read more has one paragraph for each important teaching.
+- Leave out the host welcome, the guided meditation, and the closing question session. Do not name the speaker.
+- The script writes HTML and Markdown. Share both.
+- Original language is the default. Use `--lang en` or `--lang hi` only when a translation was asked for.
+- The same flow is the Tools page **QLU summary** (`http://127.0.0.1:8766/tools/qlu.html`).

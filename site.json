@@ -234,7 +234,8 @@
           "author": "Reading tools",
           "articles": [
             {"href": "tools/", "label": "Beautify Markdown"},
-            {"href": "tools/series.html", "label": "Series summary"}
+            {"href": "tools/series.html", "label": "Series summary"},
+            {"href": "tools/qlu.html", "label": "QLU summary"}
           ]
         }
       ]

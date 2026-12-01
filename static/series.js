@@ -103,9 +103,13 @@
     URL.revokeObjectURL(url);
   }
 
+  var noteApi = form.getAttribute("data-note-api") || "/api/series-note";
+  var summaryApi = form.getAttribute("data-summary-api") || "/api/series";
+  var fileStem = form.getAttribute("data-file-stem") || "series-card-and-read-more";
+
   function postNote(item, lang, points) {
     var query = "name=" + encodeURIComponent(item.name) + "&lang=" + encodeURIComponent(lang) + "&points=" + (points ? "1" : "0");
-    return fetch("/api/series-note?" + query, {
+    return fetch(noteApi + "?" + query, {
       method: "POST",
       headers: { "Content-Type": "text/plain; charset=utf-8" },
       body: item.text
@@ -145,7 +149,7 @@
     chain
       .then(function () {
         setStatus("Writing the card and Read more…", false);
-        return fetch("/api/series", {
+        return fetch(summaryApi, {
           method: "POST",
           headers: { "Content-Type": "application/json; charset=utf-8" },
           body: JSON.stringify({
@@ -166,11 +170,11 @@
         });
       })
       .then(function (data) {
-        downloadText(data.html, data.filename || "series-card-and-read-more.html", "text/html;charset=utf-8");
+        downloadText(data.html, data.filename || fileStem + ".html", "text/html;charset=utf-8");
         window.setTimeout(function () {
           downloadText(
             data.markdown,
-            data.markdown_filename || "series-card-and-read-more.md",
+            data.markdown_filename || fileStem + ".md",
             "text/markdown;charset=utf-8"
           );
         }, 450);

@@ -107,6 +107,17 @@ A second Tools page, **Series summary**, takes several class transcripts in orde
 4. Download HTML and Markdown. Language is original, English, or Hindi.
 5. Do not invent teachings that are not in the transcripts.
 
+## QLU summary
+
+A third Tools page, **QLU summary**, is only for Quantum Life University newsletter blocks.
+
+1. Add `.txt` files one by one, or drop the whole set. Order can be moved up or down.
+2. One card (at most **75** words) and one Read more. The Read more covers every teaching and stays close to a **500** word ceiling, in the **450–500** band.
+3. One transcript uses one paragraph for each important teaching. Several transcripts use one paragraph for each class.
+4. Leave out the host welcome, the guided meditation, and the closing question session. Do not name the speaker.
+5. Download HTML and Markdown. Language is original, English, or Hindi.
+6. Do not invent teachings that are not in the transcripts.
+
 ## Optional later
 
 - More output languages beyond English / Hindi.
