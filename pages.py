@@ -324,9 +324,7 @@ def _reading(page: dict, catalog: dict) -> str:
 
 
 def _reading_lang_nav(meta: dict, catalog: dict, folder: str) -> str:
-    """Language switch for a single reading. Day pages keep their own header links."""
-    if meta.get("day"):
-        return ""
+    """Language switch beside the author name. The pane hides the page header."""
     stem = re.sub(r"-(te|kn)$", "", Path(meta["rel"]).stem)
     current = meta.get("lang") or "en"
     anchors = []
@@ -366,14 +364,34 @@ def _lang_links(meta: dict, catalog: dict, folder: str) -> list[tuple[str, str]]
     return links
 
 
+def _days(catalog: dict, chrome_id: str) -> int:
+    block = catalog["chrome"].get(chrome_id) or {}
+    try:
+        count = int(block.get("days") or 9)
+    except (TypeError, ValueError):
+        count = 9
+    return count if count > 0 else 9
+
+
+def _day_file(folder: str, day: int, lang: str, catalog: dict) -> str:
+    name = _day_name(day, lang, catalog)
+    if _exists(f"{folder}/{name}"):
+        return name
+    english = _day_name(day, "en", catalog)
+    if lang != "en" and _exists(f"{folder}/{english}"):
+        return english
+    return ""
+
+
 def _day_strip(meta: dict, catalog: dict, folder: str) -> str:
     lang = meta.get("lang") or "en"
     current = int(meta["day"])
     links = []
-    for day in range(1, 10):
-        name = _day_name(day, lang, catalog)
-        if not _exists(f"{folder}/{name}"):
-            name = _day_name(day, "en", catalog)
+    for day in range(1, _days(catalog, meta.get("chrome") or "") + 1):
+        name = _day_file(folder, day, lang, catalog)
+        if not name:
+            links.append(f"<span>{day}</span>")
+            continue
         mark = ' class="is-current"' if day == current else ""
         links.append(f'<a href="{_esc(name)}"{mark}>{day}</a>')
     return f'    <nav class="day-strip" aria-label="Days">\n      ' + "\n      ".join(links) + "\n    </nav>"
@@ -387,17 +405,17 @@ def _pager(meta: dict, catalog: dict, folder: str) -> str:
     if day <= 1:
         previous = f'<span>{_esc(voice.get("prev_first") or "← Previous")}</span>'
     else:
-        name = _day_name(day - 1, lang, catalog)
-        if not _exists(f"{folder}/{name}"):
-            name = _day_name(day - 1, "en", catalog)
-        previous = f'<a href="{_esc(name)}">← {_esc(word)} {day - 1}</a>'
-    if day >= 9:
+        name = _day_file(folder, day - 1, lang, catalog)
+        if name:
+            previous = f'<a href="{_esc(name)}">← {_esc(word)} {day - 1}</a>'
+        else:
+            previous = f'<a href="index.html">← {_esc(voice.get("programme") or "Programme")}</a>'
+    last = _days(catalog, meta.get("chrome") or "")
+    nxt_name = "" if day >= last else _day_file(folder, day + 1, lang, catalog)
+    if not nxt_name:
         nxt = f'<a href="index.html">{_esc(voice.get("programme") or "Programme")} →</a>'
     else:
-        name = _day_name(day + 1, lang, catalog)
-        if not _exists(f"{folder}/{name}"):
-            name = _day_name(day + 1, "en", catalog)
-        nxt = f'<a href="{_esc(name)}">{_esc(word)} {day + 1} →</a>'
+        nxt = f'<a href="{_esc(nxt_name)}">{_esc(word)} {day + 1} →</a>'
     return f'    <nav class="pager">\n      {previous}\n      {nxt}\n    </nav>'
 
 
@@ -409,10 +427,20 @@ def _series(rel: str, catalog: dict, series: dict) -> str:
     intro = intro_path.read_text(encoding="utf-8").strip() if intro_path.is_file() else ""
     folder = str(Path(rel).parent.as_posix())
     items = []
-    for day in range(1, 10):
+    for day in range(1, _days(catalog, series["chrome"]) + 1):
         english = _day_name(day, "en", catalog)
         page = _load_fragment(f"{folder}/{english}")
-        subtitle = page["meta"]["h1"] if page else ""
+        if not page:
+            items.append(
+                f"""        <li>
+          <div class="day-item">
+            <span class="day-main"><strong>{_esc(voice["day"])} {day}</strong></span>
+            <div class="day-langs"><span class="pending">Coming soon</span></div>
+          </div>
+        </li>"""
+            )
+            continue
+        subtitle = page["meta"]["h1"]
         langs = []
         for item in catalog["languages"]:
             name = _day_name(day, item["id"], catalog)

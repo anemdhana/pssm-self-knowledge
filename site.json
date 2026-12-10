@@ -127,6 +127,39 @@
           "prev_first": "← మునుపటి"
         }
       }
+    },
+    "pyma": {
+      "image": "assets/pyma.jpg",
+      "alt": "PMC PYMA",
+      "intro": "readings/pyma/_intro.html",
+      "index_title": "Inner Yatra 4 · 11-Day Svadhyaya · PYMA",
+      "h1": "Inner Yatra 4",
+      "week_label": "The Eleven Days",
+      "days": 11,
+      "youtube": "https://www.youtube.com/@PMCPYMA",
+      "youtube_label": "YouTube: @PMCPYMA",
+      "by": {
+        "en": {
+          "series_title": "Inner Yatra 4",
+          "series_by": "PMC PYMA · Srinivas Reddy",
+          "author_name": "Srinivas Reddy",
+          "author_detail": "Senior Pyramid Master · Svadhyaya Yoga",
+          "programme": "Programme",
+          "footer": "Inner Yatra 4 · Pyramid Masters",
+          "day": "Day",
+          "prev_first": "← Previous"
+        },
+        "te": {
+          "series_title": "ఇన్నర్ యాత్ర 4",
+          "series_by": "PMC PYMA · శ్రీనివాస్ రెడ్డి",
+          "author_name": "శ్రీనివాస్ రెడ్డి",
+          "author_detail": "సీనియర్ పిరమిడ్ మాస్టర్ · స్వాధ్యాయ యోగం",
+          "programme": "కార్యక్రమం",
+          "footer": "ఇన్నర్ యాత్ర 4 · పిరమిడ్ మాస్టర్స్",
+          "day": "రోజు",
+          "prev_first": "← మునుపటి"
+        }
+      }
     }
   },
   "sections": [
@@ -154,6 +187,25 @@
             {"href": "readings/9-day-anapanasati/day-08.html", "label": "Day 8 · Self-Love"},
             {"href": "readings/9-day-anapanasati/day-09.html", "label": "Day 9 · Closing"},
             {"href": "readings/9-day-anapanasati/vegetarian-living.html", "label": "Vegetarian living"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pyma",
+      "label": "PYMA",
+      "start": "readings/pyma/",
+      "groups": [
+        {
+          "author": "Srinivas Reddy · Pyramid Masters",
+          "series": {
+            "id": "series-pyma",
+            "title": "Inner Yatra 4",
+            "href": "readings/pyma/",
+            "chrome": "pyma"
+          },
+          "articles": [
+            {"href": "readings/pyma/day-01.html", "label": "Day 1 · Svadhyaya Yoga"}
           ]
         }
       ]
