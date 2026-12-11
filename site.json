@@ -287,7 +287,9 @@
           "articles": [
             {"href": "tools/", "label": "Beautify Markdown"},
             {"href": "tools/series.html", "label": "Series summary"},
-            {"href": "tools/qlu.html", "label": "QLU summary"}
+            {"href": "tools/qlu.html", "label": "QLU summary"},
+            {"href": "tools/kindle.html", "label": "Kindle reading"},
+            {"href": "tools/translate.html", "label": "Precise translation"}
           ]
         }
       ]

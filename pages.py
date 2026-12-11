@@ -106,6 +106,10 @@ def render(rel: str) -> str | None:
         return _series_summary(rel)
     if rel == "tools/qlu.html":
         return _qlu_summary(rel)
+    if rel == "tools/kindle.html":
+        return _kindle_reading(rel)
+    if rel == "tools/translate.html":
+        return _precise_translation(rel)
     series = _series_index(rel, catalog)
     if series:
         return _series(rel, catalog, series)
@@ -607,6 +611,77 @@ def _qlu_summary(rel: str) -> str:
     <script src="{prefix}series.js"></script>"""
     return _document("en", "QLU summary · Self Knowledge", prefix, inner)
 
+
+def _kindle_reading(rel: str) -> str:
+    prefix = _prefix(rel)
+    inner = f"""    <div class="hub-card tool-card">
+      <h1>Kindle reading</h1>
+      <p class="lede">Upload an HTML reading. The wording is rephrased, with a heading for each teaching. Every concept from the original stays. Choose English or Hindi only when you want a translation.</p>
+      <form class="tool-form" id="kindle">
+        <div class="tool-grid">
+          <div class="tool-field tool-field--file">
+            <label for="kindle-file">HTML reading</label>
+            <input id="kindle-file" name="html" type="file" accept=".html,.htm,text/html">
+          </div>
+          <div class="tool-field">
+            <label for="kindle-title">Title <span class="tool-hint">optional</span></label>
+            <input id="kindle-title" name="title" type="text" placeholder="e.g. Morning class">
+          </div>
+          <div class="tool-field">
+            <label for="kindle-lang">Language</label>
+            <select id="kindle-lang" name="lang">
+              <option value="original" selected>Original</option>
+              <option value="en">English</option>
+              <option value="hi">Hindi</option>
+            </select>
+          </div>
+          <div class="tool-field tool-field--actions">
+            <div class="tool-actions tool-actions--prepare">
+              <button type="button" id="kindle-btn">Shape the reading</button>
+            </div>
+            <p class="tool-status" id="kindle-status" role="status"></p>
+          </div>
+        </div>
+      </form>
+    </div>
+    <script src="{prefix}kindle.js"></script>"""
+    return _document("en", "Kindle reading · Self Knowledge", prefix, inner)
+
+
+def _precise_translation(rel: str) -> str:
+    prefix = _prefix(rel)
+    inner = f"""    <div class="hub-card tool-card">
+      <h1>Precise translation</h1>
+      <p class="lede">Upload an HTML reading in its original language, or a Kindle reading. The download keeps the same headings, paragraphs, and lists, and translates each sentence to match that context. Choose English, Hindi, or Telugu.</p>
+      <form class="tool-form" id="translate">
+        <div class="tool-grid">
+          <div class="tool-field tool-field--file">
+            <label for="translate-file">HTML reading</label>
+            <input id="translate-file" name="html" type="file" accept=".html,.htm,text/html">
+          </div>
+          <div class="tool-field">
+            <label for="translate-title">Title <span class="tool-hint">optional</span></label>
+            <input id="translate-title" name="title" type="text" placeholder="e.g. Morning class">
+          </div>
+          <div class="tool-field">
+            <label for="translate-lang">Language</label>
+            <select id="translate-lang" name="lang">
+              <option value="en" selected>English</option>
+              <option value="hi">Hindi</option>
+              <option value="te">Telugu</option>
+            </select>
+          </div>
+          <div class="tool-field tool-field--actions">
+            <div class="tool-actions tool-actions--prepare">
+              <button type="button" id="translate-btn">Translate</button>
+            </div>
+            <p class="tool-status" id="translate-status" role="status"></p>
+          </div>
+        </div>
+      </form>
+    </div>
+    <script src="{prefix}translate.js"></script>"""
+    return _document("en", "Precise translation · Self Knowledge", prefix, inner)
 
 
 def _nav_article(article: dict) -> str:

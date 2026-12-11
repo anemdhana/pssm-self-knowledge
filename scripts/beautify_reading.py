@@ -396,12 +396,20 @@ def _system_prompt(
     )
 
 
-def _gemini_once(markdown: str, key: str, model: str, system: str) -> str:
+def _gemini_once(
+    markdown: str,
+    key: str,
+    model: str,
+    system: str,
+    *,
+    max_output_tokens: int = 16384,
+    temperature: float = 0.45,
+) -> str:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": markdown}]}],
-        "generationConfig": {"temperature": 0.45, "maxOutputTokens": 16384},
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": max_output_tokens},
     }
     request = urllib.request.Request(
         url,
@@ -446,11 +454,25 @@ def _gemini_once(markdown: str, key: str, model: str, system: str) -> str:
     return "\n".join(texts)
 
 
-def _gemini(markdown: str, key: str, system: str) -> str:
+def _gemini(
+    markdown: str,
+    key: str,
+    system: str,
+    *,
+    max_output_tokens: int = 16384,
+    temperature: float = 0.45,
+) -> str:
     for model in _model_order():
         for attempt in range(2):
             try:
-                return _gemini_once(markdown, key, model, system)
+                return _gemini_once(
+                    markdown,
+                    key,
+                    model,
+                    system,
+                    max_output_tokens=max_output_tokens,
+                    temperature=temperature,
+                )
             except BeautifyError as exc:
                 text = str(exc)
                 if text.startswith("skip:"):

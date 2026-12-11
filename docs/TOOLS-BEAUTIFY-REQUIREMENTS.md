@@ -118,6 +118,23 @@ A third Tools page, **QLU summary**, is only for Quantum Life University newslet
 5. Download HTML and Markdown. Language is original, English, or Hindi.
 6. Do not invent teachings that are not in the transcripts.
 
+## Kindle reading
+
+A fourth Tools page, **Kindle reading**, takes one HTML file.
+
+1. The teaching is reshaped as a Kindle reading: a heading for each teaching, the explanation in a card, and a list where the source already lists steps.
+2. The wording is rephrased. Every concept from the original stays: each explanation, example, name, and sequence. The page is not a summary, and it is not a word-for-word copy.
+3. Language is original, English, or Hindi. English and Hindi are translations. Original keeps the source language.
+4. Download one HTML file. Do not invent a teaching that is not in the HTML.
+
+## Precise translation
+
+A fifth Tools page, **Precise translation**, takes one HTML file.
+
+1. The file may be the original-language reading or a Kindle reading.
+2. English, Hindi, or Telugu is a close translation. Headings, paragraphs, cards, and lists stay. Each sentence follows the source context. The page does not rephrase and does not add an explanation.
+3. Download one HTML file.
+
 ## Optional later
 
 - More output languages beyond English / Hindi.

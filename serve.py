@@ -149,6 +149,12 @@ class Handler(BaseHTTPRequestHandler):
     if parsed.path == "/api/qlu":
       self._post_qlu()
       return
+    if parsed.path == "/api/kindle":
+      self._post_kindle(parsed)
+      return
+    if parsed.path == "/api/translate":
+      self._post_translate(parsed)
+      return
     self._send_json(404, {"ok": False, "error": "Not found"})
 
   def _read_body(self, max_bytes: int = 1_500_000) -> bytes | None:
@@ -215,6 +221,54 @@ class Handler(BaseHTTPRequestHandler):
         "langs": [item["lang"] for item in files],
       },
     )
+
+  def _post_kindle(self, parsed: urllib.parse.ParseResult) -> None:
+    raw = self._read_body(2_000_000)
+    if raw is None:
+      return
+    query = urllib.parse.parse_qs(parsed.query)
+    name = query.get("name", ["reading.html"])[0] or "reading.html"
+    title = (query.get("title", [""])[0] or "").strip()
+    lang = (query.get("lang", ["original"])[0] or "original").strip().lower()
+    try:
+      text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+      self._send_json(400, {"ok": False, "error": "The file must be UTF-8 text."})
+      return
+    self._scripts_path()
+    from beautify_reading import BeautifyError
+    from kindle_html import kindle_reading
+
+    try:
+      result = kindle_reading(text, source_name=name, title=title, lang=lang)
+    except BeautifyError as exc:
+      self._send_json(400, {"ok": False, "error": str(exc)})
+      return
+    self._send_json(200, {"ok": True, **result})
+
+  def _post_translate(self, parsed: urllib.parse.ParseResult) -> None:
+    raw = self._read_body(2_000_000)
+    if raw is None:
+      return
+    query = urllib.parse.parse_qs(parsed.query)
+    name = query.get("name", ["reading.html"])[0] or "reading.html"
+    title = (query.get("title", [""])[0] or "").strip()
+    lang = (query.get("lang", ["en"])[0] or "en").strip().lower()
+    try:
+      text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+      self._send_json(400, {"ok": False, "error": "The file must be UTF-8 text."})
+      return
+    self._scripts_path()
+    from beautify_reading import BeautifyError
+    from translate_html import translate_reading
+
+    try:
+      result = translate_reading(text, source_name=name, title=title, lang=lang)
+    except BeautifyError as exc:
+      self._send_json(400, {"ok": False, "error": str(exc)})
+      return
+    self._send_json(200, {"ok": True, **result})
 
   def _scripts_path(self) -> None:
     scripts = str(ROOT / "scripts")
@@ -365,6 +419,10 @@ def page_gen(page: str) -> str:
     keys.append("static/shell.js")
   if rel in ("tools/series.html", "tools/qlu.html"):
     keys.append("static/series.js")
+  if rel == "tools/kindle.html":
+    keys.append("static/kindle.js")
+  if rel == "tools/translate.html":
+    keys.append("static/translate.js")
   if rel in ("tools/index.html", "tools/"):
     keys.append("static/tools.js")
   parts = [str(boot)]
