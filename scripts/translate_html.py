@@ -51,7 +51,7 @@ class _KeepStructure(HTMLParser):
         self.parts: list[str] = []
         self.skip = 0
         self._anchors = 0
-        self._skip_tags = {"script", "style", "header", "nav", "footer"}
+        self._skip_tags = {"script", "style", "header", "nav", "footer", "button"}
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag = tag.lower()
@@ -160,13 +160,62 @@ def _target_lang(lang: str) -> str:
 _LANG_NAME = {"en": "English", "hi": "Hindi", "te": "Telugu"}
 
 
+class _Balance(HTMLParser):
+    """Drop a closing tag that has no open tag, so it cannot close the page."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.stack: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag = tag.lower()
+        if tag == "br":
+            self.parts.append("<br>")
+            return
+        rendered = "".join(
+            f' {key}="{html.escape(value, quote=True)}"'
+            for key, value in attrs
+            if value is not None
+        )
+        self.parts.append(f"<{tag}{rendered}>")
+        self.stack.append(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag == "br" or tag not in self.stack:
+            return
+        while self.stack:
+            opened = self.stack.pop()
+            self.parts.append(f"</{opened}>")
+            if opened == tag:
+                break
+
+    def handle_data(self, data: str) -> None:
+        if data.strip() in {"‹", "›"}:
+            return
+        self.parts.append(html.escape(data))
+
+    def close(self) -> None:
+        super().close()
+        while self.stack:
+            self.parts.append(f"</{self.stack.pop()}>")
+
+
+def _balance_fragment(fragment: str) -> str:
+    parser = _Balance()
+    parser.feed(fragment)
+    parser.close()
+    return "".join(parser.parts).strip()
+
+
 def _translate_piece(source: str, key: str, system: str, lang: str) -> str:
     name = _LANG_NAME[lang]
     passage = f"Translate this HTML into {name}. Do not keep the source script.\n\n{source}"
     ask = system
     best = ""
     best_score = -1
-    needed = max(1, int(_blocks(source) * 0.85))
+    needed = max(1, _blocks(source))
     for _ in range(2):
         fragment = clean_fragment(
             _gemini(passage, key, ask, max_output_tokens=32768, temperature=0.1)
@@ -209,7 +258,7 @@ def translate_reading(
     for index, piece in enumerate(pieces, start=1):
         print(f"Translating {index} of {len(pieces)}…", file=sys.stderr, flush=True)
         translated.append(_translate_piece(piece, key, system, chosen))
-    fragment = "\n".join(part for part in translated if part.strip())
+    fragment = _balance_fragment("\n".join(part for part in translated if part.strip()))
     if word_count(fragment) < 20:
         raise BeautifyError("The translation came back empty. Translate the same file again.")
     page_title = document_title(fragment, source_name, title)

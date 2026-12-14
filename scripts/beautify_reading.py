@@ -108,49 +108,182 @@ Example shape
 READING_CSS = """
 body {
   margin: 0;
-  font-family: Georgia, "Times New Roman", serif;
-  color: #2a241f;
-  background: #f6efe6;
-  line-height: 1.75;
+  font-family: "Palatino Linotype", Palatino, "Iowan Old Style", "Noto Serif Telugu", "Noto Serif Kannada", "Noto Serif Devanagari", "Nirmala UI", "Noto Sans Telugu", Georgia, serif;
+  font-size: 16px;
+  color: #2c241c;
+  background: #f4efe6;
+  line-height: 1.58;
+}
+html, body { height: 100%; }
+body { overflow: hidden; }
+.stage {
+  position: relative;
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding-left: 12px;
+  padding-right: 12px;
+  overflow: hidden;
 }
 .reading {
   box-sizing: border-box;
-  max-width: 40em;
-  margin: 0 auto;
-  padding: 1.4em 1.15em 2.6em;
+  height: 100%;
+  margin: 0;
+  padding: 0.25rem 0 1.05rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  column-fill: auto;
+  column-gap: 14px;
+}
+.reading::-webkit-scrollbar { display: none; }
+button.page {
+  position: fixed;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #6e4a25;
+  font-size: 2.4rem;
+  text-shadow: 0 0 8px #f4efe6, 0 0 2px #f4efe6;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+button.page.prev { left: 0; }
+button.page.next { right: 0; }
+button.page:hover { background: rgba(110, 74, 37, 0.06); color: #6e4a25; }
+button.page:disabled { opacity: 0.35; cursor: default; }
+.folio {
+  position: absolute;
+  bottom: 0.12rem;
+  z-index: 2;
+  margin: 0;
+  pointer-events: none;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: #8a6a4a;
+  font-variant-numeric: tabular-nums;
 }
 h1 {
-  margin: 0 0 0.8em;
-  font-size: 1.45em;
-  font-weight: normal;
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+  font-weight: 600;
   line-height: 1.35;
   color: #3d2a18;
 }
 h2, h3 {
-  margin: 1.5em 0 0.45em;
-  font-size: 1.12em;
-  font-weight: normal;
+  margin: 0.45rem 0 0.15rem;
+  font-size: 1.08rem;
+  font-weight: 600;
   line-height: 1.35;
   color: #6e4a25;
-  border-bottom: 1px solid rgba(186, 122, 58, 0.35);
-  padding-bottom: 0.15em;
 }
 p {
-  margin: 0 0 0.95em;
-  font-size: 1.05em;
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
   orphans: 2;
   widows: 2;
 }
 blockquote {
-  margin: 1em 0 1.1em;
-  padding: 0.55em 0.9em;
+  margin: 0.35rem 0 0.45rem;
+  padding: 0.2rem 0.45rem;
   background: #fff8eb;
-  border-left: 4px solid #ba7a3a;
+  border-left: 3px solid #ba7a3a;
+  break-inside: avoid;
 }
 blockquote p:last-child { margin-bottom: 0; }
 .question { font-weight: bold; color: #3d2f22; }
-ul, ol { margin: 0 0 1em; padding-left: 1.3em; }
-li { margin: 0 0 0.4em; }
+ul, ol { margin: 0 0 0.45rem; padding-left: 1.1em; }
+li { margin: 0 0 0.2em; }
+@media (max-width: 720px) {
+  .stage { padding-left: 8px; padding-right: 8px; }
+  button.page { width: 1.4rem; font-size: 2rem; }
+}
+"""
+
+PAGE_JS = """
+(function () {
+  var reading = document.querySelector(".reading");
+  var prev = document.querySelector(".page.prev");
+  var next = document.querySelector(".page.next");
+  var stride = reading.clientWidth || 1;
+  var spread = 2;
+  var gutter = 14;
+  var leftNo = document.querySelector(".folio.left");
+  var rightNo = document.querySelector(".folio.right");
+  function fit() {
+    var inner = reading.clientWidth || 1;
+    var stage = document.querySelector(".stage");
+    var pad = parseFloat(getComputedStyle(stage).paddingLeft) || 0;
+    spread = inner < 640 ? 1 : 2;
+    gutter = spread === 1 ? 0 : 14;
+    var col = (inner - gutter * (spread - 1)) / spread;
+    reading.style.columnWidth = col + "px";
+    reading.style.columnGap = gutter + "px";
+    reading.style.columnRule = spread === 1 ? "none" : "1px solid #e4d7c4";
+    stride = inner + gutter;
+    leftNo.style.left = pad + "px";
+    leftNo.style.width = col + "px";
+    rightNo.style.left = (pad + col + gutter) + "px";
+    rightNo.style.width = col + "px";
+  }
+  function columnTotal() {
+    var inner = reading.clientWidth || 1;
+    var pitch = (inner + gutter) / spread;
+    return Math.max(1, Math.round((reading.scrollWidth + gutter) / pitch));
+  }
+  function maxLeft() {
+    return Math.max(0, reading.scrollWidth - reading.clientWidth);
+  }
+  function update() {
+    var total = columnTotal();
+    var index = Math.round(reading.scrollLeft / stride);
+    var first = index * spread + 1;
+    var second = first + 1;
+    prev.disabled = reading.scrollLeft <= 4;
+    next.disabled = reading.scrollLeft >= maxLeft() - 4;
+    leftNo.textContent = first <= total ? String(first) : "";
+    if (spread === 1 || second > total) {
+      rightNo.textContent = "";
+    } else {
+      rightNo.textContent = String(second);
+    }
+  }
+  function go(dir) {
+    var index = Math.round(reading.scrollLeft / stride);
+    var left = Math.min(maxLeft(), Math.max(0, (index + dir) * stride));
+    reading.scrollTo({ left: left, behavior: "smooth" });
+  }
+  prev.addEventListener("click", function () { go(-1); });
+  next.addEventListener("click", function () { go(1); });
+  reading.addEventListener("scroll", update, { passive: true });
+  reading.addEventListener("scrollend", function () {
+    var index = Math.round(reading.scrollLeft / stride);
+    reading.scrollLeft = Math.min(maxLeft(), Math.max(0, index * stride));
+    update();
+  });
+  window.addEventListener("resize", function () {
+    fit();
+    var index = Math.round(reading.scrollLeft / stride);
+    reading.scrollLeft = Math.min(maxLeft(), Math.max(0, index * stride));
+    update();
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "ArrowRight") go(1);
+    if (event.key === "ArrowLeft") go(-1);
+  });
+  fit();
+  update();
+})();
 """
 
 ALLOWED = {"p", "blockquote", "em", "strong", "br", "ul", "ol", "li"}
@@ -159,6 +292,13 @@ CLASSES = {"question", "answer", "note", "closing", "intro"}
 
 class BeautifyError(Exception):
     pass
+
+
+class OutputCut(BeautifyError):
+    """The model stopped before the passage was finished."""
+
+    def __init__(self) -> None:
+        super().__init__("The reply stopped before the passage was finished.")
 
 
 class _Clean(HTMLParser):
@@ -273,12 +413,20 @@ def reading_document(fragment: str, source_name: str) -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.21.13/dist/css/uikit.min.css">
   <style>{READING_CSS}</style>
 </head>
 <body>
-  <main class="reading">
+  <button class="uk-button uk-button-text page prev" type="button" aria-label="Previous">‹</button>
+  <div class="stage uk-padding-large uk-padding-remove-vertical">
+  <main class="reading uk-article">
 {fragment}
   </main>
+  <p class="folio left"></p>
+  <p class="folio right"></p>
+  </div>
+  <button class="uk-button uk-button-text page next" type="button" aria-label="Next">›</button>
+  <script>""" + PAGE_JS + """</script>
 </body>
 </html>
 """
@@ -446,7 +594,7 @@ def _gemini_once(
         raise BeautifyError(f"busy:{model}: empty response")
     candidate = candidates[0]
     if candidate.get("finishReason") == "MAX_TOKENS":
-        raise BeautifyError("This reading is too long for one pass. Split the captions and try again.")
+        raise OutputCut()
     parts = ((candidate.get("content") or {}).get("parts") or [])
     texts = [part.get("text", "") for part in parts if part.get("text") and not part.get("thought")]
     if not texts:
@@ -550,6 +698,116 @@ def download_filename(source_name: str, *, mode: str, blurb: bool, lang: str = "
     return f"{stem}.html"
 
 
+CHUNK_WORDS = 700
+PRIOR_WORDS = 140
+
+
+def _word_list(text: str) -> list[str]:
+    return [word for word in re.split(r"\s+", text.strip()) if word]
+
+
+def tail_words(text: str, count: int = PRIOR_WORDS) -> str:
+    plain = re.sub(r"(?is)<[^>]+>", " ", text)
+    words = _word_list(plain)
+    return " ".join(words[-count:])
+
+
+def pack_chunks(text: str, limit: int = CHUNK_WORDS) -> list[str]:
+    """Split a transcript on paragraph breaks without dropping words."""
+    paragraphs = [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
+    if len(paragraphs) <= 1:
+        paragraphs = [line.strip() for line in text.splitlines() if line.strip()] or [text.strip()]
+    groups: list[str] = []
+    buf: list[str] = []
+    count = 0
+
+    def flush() -> None:
+        nonlocal buf, count
+        if buf:
+            groups.append("\n\n".join(buf))
+            buf, count = [], 0
+
+    for unit in paragraphs:
+        words = _word_list(unit)
+        if len(words) > limit:
+            flush()
+            for start in range(0, len(words), limit):
+                groups.append(" ".join(words[start : start + limit]))
+            continue
+        if buf and count + len(words) > limit:
+            flush()
+        buf.append(unit)
+        count += len(words)
+    flush()
+    return [part for part in groups if part.strip()] or [text]
+
+
+def _halve_plain(text: str) -> tuple[str, str]:
+    parts = [part.strip() for part in re.split(r"\n\s*\n", text) if part.strip()]
+    if len(parts) < 2:
+        parts = [line.strip() for line in text.splitlines() if line.strip()]
+    if len(parts) >= 2:
+        counts = [len(_word_list(part)) or 1 for part in parts]
+        total = sum(counts)
+        running = 0
+        for index, size in enumerate(counts[:-1], start=1):
+            running += size
+            if running >= total / 2:
+                return "\n\n".join(parts[:index]), "\n\n".join(parts[index:])
+    words = _word_list(text)
+    if len(words) >= 2:
+        mid = max(1, len(words) // 2)
+        return " ".join(words[:mid]), " ".join(words[mid:])
+    mid = max(1, len(text) // 2)
+    return text[:mid], text[mid:]
+
+
+def _continue_note(prior: str) -> str:
+    if not prior.strip():
+        return ""
+    return (
+        "\n\nThis passage continues the same talk. The previous part ended with the lines below. "
+        "They are already in the reading. Do not write them again. "
+        "Use them so names, teachings, and an unfinished thought stay continuous. "
+        "Write every sentence of this passage. Do not drop a line because its setup was in the previous part.\n\n"
+        f"Previous ending:\n{prior}\n"
+    )
+
+
+def _beautify_piece(piece: str, key: str, system: str, prior: str) -> str:
+    ask = system + _continue_note(prior)
+    try:
+        return clean_fragment(_gemini(piece, key, ask, max_output_tokens=32768))
+    except OutputCut:
+        if len(_word_list(piece)) < 160 and len(piece) < 1200:
+            raise BeautifyError("A short passage still came back unfinished. Prepare the same file again.") from None
+        left, right = _halve_plain(piece)
+        if not left.strip() or not right.strip() or left == piece:
+            raise BeautifyError("A short passage still came back unfinished. Prepare the same file again.") from None
+        print("That part was still long. Continuing in two smaller parts…", file=sys.stderr, flush=True)
+        return (
+            _beautify_piece(left, key, system, prior)
+            + "\n"
+            + _beautify_piece(right, key, system, tail_words(left))
+        )
+
+
+def _beautify_all(text: str, key: str, system: str) -> str:
+    pieces = pack_chunks(text) if len(_word_list(text)) > CHUNK_WORDS else [text]
+    parts: list[str] = []
+    prior = ""
+    for index, piece in enumerate(pieces, start=1):
+        if len(pieces) > 1:
+            print(f"Beautifying part {index} of {len(pieces)}…", file=sys.stderr, flush=True)
+        fragment = _beautify_piece(piece, key, system, prior)
+        if fragment.strip():
+            parts.append(fragment)
+        prior = tail_words(piece)
+    if not parts:
+        raise BeautifyError("The reading came back empty.")
+    return "\n".join(parts)
+
+
 def beautify_markdown(
     markdown: str,
     source_name: str = "reading.txt",
@@ -582,7 +840,10 @@ def beautify_markdown(
         limit = resolve_word_limit(word_limit)
         output_lang = resolve_output_lang(lang)
     system = _system_prompt(chosen, blurb, limit, speaker=speaker, lang=output_lang)
-    fragment = clean_fragment(_gemini(text, key, system))
+    if blurb or limit is not None:
+        fragment = clean_fragment(_gemini(text, key, system, max_output_tokens=32768))
+    else:
+        fragment = _beautify_all(text, key, system)
     return reading_document(fragment, source_name)
 
 

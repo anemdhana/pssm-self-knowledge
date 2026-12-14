@@ -6,9 +6,10 @@ Uses the same Gemini path as beautify_reading.py.
   python scripts/series_summary.py a.txt b.txt --title "Patriji Jnana Saaram"
   python scripts/series_summary.py a.txt b.txt --lang en -o series.html
 
-The card stays at or under 75 words. The Read more covers every teaching
-and lands between 1200 and 1500 words, close to 1500. Every class is
-stated once, in the order the files were given.
+The Series tab rephrases each session into a reading. It keeps the
+original context and does not follow a word count. Every class stays
+in the order the files were given. The word-count card and Read more
+belong to qlu_summary.py.
 """
 
 from __future__ import annotations
@@ -29,11 +30,6 @@ from beautify_reading import (
     resolve_output_lang,
 )
 
-CARD_LIMIT = 75
-READ_FLOOR = 1200
-READ_CAP = 1500
-NOTE_LIMIT = 280
-NOTE_KEEP = 180
 MAX_CLASSES = 30
 
 _MARKER = re.compile(r"(?im)^\s*(?:#{1,3}\s*|\*\*)?(CARD|READMORE|READ MORE)(?:\*\*)?\s*$")
@@ -44,13 +40,13 @@ def word_count(text: str) -> int:
 
 
 def read_ceiling(class_count: int) -> int:
-    """Upper bound. Coverage uses the room and stays under this cap."""
-    return READ_CAP
+    """Series follows the session. There is no word ceiling."""
+    return 0
 
 
 def read_minimum(ceiling: int) -> int:
-    """Lower bound of the coverage band. The piece should come close to the ceiling."""
-    return READ_FLOOR if ceiling == READ_CAP else max(1, (ceiling * 9) // 10)
+    """Series follows the session. There is no word floor."""
+    return 0
 
 
 def _plain(raw: str) -> str:
@@ -114,28 +110,15 @@ def split_card_and_readmore(raw: str) -> tuple[str, str]:
 
 
 def _note_prompt(lang: str, *, points: bool = False) -> str:
-    if points:
-        length = (
-            "Cover every important teaching in this class. Do not drop one.\n"
-            "Give each teaching its own paragraph, in the order given. "
-            "State the teaching itself, not a label for it.\n"
-            "Separate the paragraphs with a blank line. Start each paragraph with its number: 1. 2. 3.\n"
-            "Do not merge the teachings into one paragraph. Do not stop after the first teaching.\n"
-            f"Develop each teaching. A label is too thin. Stay at or under {READ_CAP} words."
-        )
-    else:
-        length = (
-            "Cover every important teaching in enough detail to retell it. Do not drop one.\n"
-            f"A one-line label is too thin. Use up to {NOTE_LIMIT} words. Do not pad past the teaching."
-        )
-    return f"""Write a newsletter note for ONE class from this transcript.
+    return f"""Rephrase ONE class transcript into a reading.
 
-Third person. Do not invent teachings or events that are not in the transcript.
-Do not name the speaker, host, or volunteer. Do not write that someone said or explained the teaching. Write the teaching itself.
+Keep the original context of the session. Include every teaching, example, and step that carries the meaning, in the order given.
+Write the teaching itself. A label is too thin.
+Do not follow a word count. Use as many paragraphs as the session needs, one paragraph for each teaching.
+Do not invent teachings or events. Do not add filler.
+Do not name the speaker, host, or volunteer. Do not write that someone said or explained the teaching.
 Ignore timestamps, the host welcome, the guided meditation and its breath instructions, and the closing question session. Keep a question that is part of the teaching.
-State the teaching of this class.
 {_language_rule_for(lang)}
-{length}
 No title, no headings, no markdown, no commentary.
 """
 
@@ -175,105 +158,39 @@ def note_from_transcript(
     api_key: str | None = None,
     points: bool = False,
 ) -> str:
-    """One class highlight. A short note is kept as-is when the language stays original.
-
-    points=True keeps every important teaching of a single class, one paragraph each.
-    """
+    """Rephrase one class. Length follows the session."""
     output_lang = resolve_output_lang(lang)
     cleaned = normalize_captions(text)
     if not cleaned:
         raise BeautifyError(f"{name} is empty.")
-    if not points and output_lang == "original" and word_count(cleaned) <= NOTE_KEEP:
-        return cleaned
     key = (api_key or "").strip() or api_key_from_env()
     if not key:
         raise BeautifyError(
             "Set GEMINI_API_KEY in .env. A free key is at https://aistudio.google.com/apikey"
         )
-    user = f"Class transcript:\n\n{cleaned}"
     prompt = _note_prompt(output_lang, points=points)
-    note = _plain(_gemini(user, key, prompt))
-    ceiling = READ_CAP if points else NOTE_LIMIT
-    if word_count(note) > ceiling:
-        keep = (
-            "Keep every teaching as its own numbered paragraph."
-            if points
-            else "Keep the teaching."
-        )
-        note = _plain(
-            _gemini(
-                f"This note is {word_count(note)} words. Rewrite it under {ceiling} words. "
-                f"{keep} Do not add anything.\n\n{note}",
-                key,
-                prompt,
-            )
-        )
+    note = _plain(_gemini(f"Class transcript:\n\n{cleaned}", key, prompt))
     if not note:
         raise BeautifyError(f"{name} did not return a note.")
     return note
 
 
-def _series_prompt(
-    lang: str,
-    read_limit: int,
-    read_min: int,
-    class_count: int,
-    *,
-    unit: str = "class",
-) -> str:
-    if unit == "teaching":
-        source = (
-            "The blocks are the teachings of one class, in the order given.\n"
-            f"The Read more is exactly {class_count} paragraphs, one per teaching, in order.\n"
-            "Write each teaching itself. Do not reduce it to a label. Do not drop one.\n"
-            "Do not call the teachings separate classes."
-        )
-    else:
-        source = (
-            "Keep the classes in the order given.\n"
-            f"The Read more is exactly {class_count} paragraphs, one per class, in order.\n"
-            "Write each class's teaching itself. Do not reduce it to a label. Do not drop one."
-        )
-    return f"""You are writing one newsletter series block from several class notes.
-
-Third person. Do not invent teachings or events that are not in the notes.
-Do not name any speaker, host, or volunteer. Do not write that a person said, explained, or taught the point. Write the teaching itself.
-{source}
-The card is an invitation. It does not list every teaching. Write the card in the same language as the Read more.
-The Read more is {read_min} to {read_limit} words and comes close to {read_limit}.
-Use that room to cover every teaching from the notes. Do not drop one. Do not invent teachings. Do not add filler.
+def _card_prompt(lang: str) -> str:
+    return f"""Write a short invitation to the reading below.
+One paragraph. It does not retell the session and it does not list every teaching.
+Do not follow a word count. Do not add filler.
+Do not name the speaker, host, or volunteer.
+Write in the same language as the reading.
 {_language_rule_for(lang)}
-Return exactly this shape, with these two marker lines and nothing else:
-
-CARD
-<one paragraph, at most {CARD_LIMIT} words>
-
-READMORE
-<{class_count} paragraphs, one per block, no headings>
+Return only the invitation paragraph. No title, no heading, no marker.
 """
 
 
-def _ask_series(
-    user: str,
-    key: str,
-    lang: str,
-    read_limit: int,
-    read_min: int,
-    class_count: int,
-    *,
-    unit: str = "class",
-) -> tuple[str, str]:
-    system = _series_prompt(lang, read_limit, read_min, class_count, unit=unit)
-    raw = _gemini(user, key, system)
-    try:
-        return split_card_and_readmore(raw)
-    except BeautifyError:
-        raw = _gemini(
-            "Return only the CARD and READMORE blocks. Cover every block.\n\n" + raw,
-            key,
-            system,
-        )
-        return split_card_and_readmore(raw)
+def _ask_card(reading: str, key: str, lang: str) -> str:
+    card = _plain(_gemini(reading, key, _card_prompt(lang)))
+    if not card:
+        raise BeautifyError("The summary did not return a card.")
+    return card
 
 
 def summarize_notes(
@@ -283,7 +200,7 @@ def summarize_notes(
     lang: str = "original",
     api_key: str | None = None,
 ) -> dict[str, str | int]:
-    """Build the card and Read more from class notes already in hand."""
+    """Join the rephrased sessions, then write a short invitation."""
     output_lang = resolve_output_lang(lang)
     cleaned: list[tuple[str, str]] = []
     for index, item in enumerate(notes, start=1):
@@ -294,12 +211,6 @@ def summarize_notes(
         cleaned.append((name, text))
     if not cleaned:
         raise BeautifyError("Add at least one transcript.")
-    unit = "class"
-    if len(cleaned) == 1:
-        teachings = split_teachings(cleaned[0][1])
-        if len(teachings) >= 2:
-            cleaned = [(f"teaching-{index}", part) for index, part in enumerate(teachings, start=1)]
-            unit = "teaching"
     if len(cleaned) > MAX_CLASSES:
         raise BeautifyError(f"Add at most {MAX_CLASSES} transcripts.")
     key = (api_key or "").strip() or api_key_from_env()
@@ -307,60 +218,8 @@ def summarize_notes(
         raise BeautifyError(
             "Set GEMINI_API_KEY in .env. A free key is at https://aistudio.google.com/apikey"
         )
-    label = "Teaching" if unit == "teaching" else "Class"
-    piece = "teaching" if unit == "teaching" else "class"
-    pieces = "teachings" if unit == "teaching" else "classes"
-    blocks = []
-    for index, (name, text) in enumerate(cleaned, start=1):
-        blocks.append(f"--- {label} {index} ---\n{text}")
-    ceiling = read_ceiling(len(cleaned))
-    minimum = read_minimum(ceiling)
-    user = (
-        f"There are {len(cleaned)} {pieces}. "
-        f"Cover every {piece}. The Read more is {minimum} to {ceiling} words "
-        f"and comes close to {ceiling}.\n\n"
-        + "\n\n".join(blocks)
-    )
-    class_count = len(cleaned)
-    card, read_more = _ask_series(
-        user, key, output_lang, ceiling, minimum, class_count, unit=unit
-    )
-    for _ in range(3):
-        card_words_now = word_count(card)
-        read_words_now = word_count(read_more)
-        read_parts = [part for part in re.split(r"\n\s*\n", read_more.strip()) if part.strip()]
-        missing = len(read_parts) < class_count
-        if card_words_now <= CARD_LIMIT and minimum <= read_words_now <= ceiling and not missing:
-            break
-        print(
-            f"Read more {read_words_now} words, {len(read_parts)} paragraphs, "
-            f"band {minimum}–{ceiling}…",
-            file=sys.stderr,
-            flush=True,
-        )
-        if read_words_now < minimum or missing:
-            guidance = (
-                f"The Read more is {read_words_now} words in {len(read_parts)} paragraphs. "
-                f"Write exactly {class_count} paragraphs. "
-                f"Bring it into {minimum}–{ceiling} words, close to {ceiling}, "
-                f"by developing every {piece} from the notes. Do not drop one. Do not invent."
-            )
-        elif read_words_now > ceiling:
-            guidance = (
-                f"The Read more is {read_words_now} words. "
-                f"Bring it into {minimum}–{ceiling} words without dropping a {piece}. Do not add filler."
-            )
-        else:
-            guidance = f"The card is {card_words_now} words. Keep it at or under {CARD_LIMIT} words."
-        card, read_more = _ask_series(
-            f"{guidance}\n\nCARD\n{card}\n\nREADMORE\n{read_more}\n\n{user}",
-            key,
-            output_lang,
-            ceiling,
-            minimum,
-            class_count,
-            unit=unit,
-        )
+    read_more = "\n\n".join(text for _name, text in cleaned)
+    card = _ask_card(read_more, key, output_lang)
     series_title = title.strip() or "Series summary"
     sample = f"{card}\n{read_more}"
     card_label, read_label = block_headings(output_lang, sample)
@@ -382,12 +241,6 @@ def summarize_notes(
     warning = ""
     card_words = word_count(card)
     read_words = word_count(read_more)
-    minimum = read_minimum(ceiling)
-    if card_words > CARD_LIMIT or read_words > ceiling or read_words < minimum:
-        warning = (
-            f"Card {card_words} words (limit {CARD_LIMIT}). "
-            f"Read more {read_words} words (band {minimum}–{ceiling})."
-        )
     stem = _slug(series_title) + "-card-and-read-more"
     if output_lang == "en":
         stem += "-en"
@@ -400,8 +253,8 @@ def summarize_notes(
         "markdown_filename": stem + ".md",
         "card_words": card_words,
         "read_words": read_words,
-        "read_minimum": read_minimum(ceiling),
-        "read_ceiling": ceiling,
+        "read_minimum": 0,
+        "read_ceiling": 0,
         "warning": warning,
         "title": series_title,
     }
@@ -464,10 +317,7 @@ def main(argv: list[str] | None = None) -> int:
     markdown_path.write_text(str(result["markdown"]), encoding="utf-8", newline="\n")
     print(output)
     print(markdown_path)
-    print(
-        f"card {result['card_words']}  read more {result['read_words']}  "
-        f"band {result['read_minimum']}–{result['read_ceiling']}"
-    )
+    print(f"card {result['card_words']}  read more {result['read_words']}")
     if result["warning"]:
         print(result["warning"], file=sys.stderr)
     return 0

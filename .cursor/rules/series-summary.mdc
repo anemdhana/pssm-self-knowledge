@@ -13,8 +13,9 @@ python scripts/series_summary.py class-01.txt class-02.txt --title "Series title
 ```
 
 - Pass the transcripts in class order.
-- Card stays at or under 75 words. The Read more covers every teaching and stays at or under 450 words. Length is not a target. Do not drop a teaching to stay short, and do not add filler.
-- One class uses the same script with one transcript. Its Read more has one paragraph for each important teaching.
+- Rephrase each session into a reading. Keep the original context. Do not follow a word count. Do not drop a teaching, an example, or a step that carries the meaning. Do not add filler.
+- The card is a short invitation. The Read more is the rephrased session, in file order.
+- One class uses the same script with one transcript. Its Read more has one paragraph for each teaching.
 - The script writes HTML and Markdown. Share both.
 - Original language is the default. Use `--lang en` or `--lang hi` only when a translation was asked for.
 - The same flow is the Tools page **Series summary** (`http://127.0.0.1:8766/#tools`).

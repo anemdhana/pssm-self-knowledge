@@ -2,7 +2,7 @@
 """QLU newsletter card and Read more.
 
 The card stays at or under 75 words. The Read more covers every teaching
-and lands between 450 and 500 words, close to 500.
+and lands between 1200 and 1500 words, close to 1500.
 
   python scripts/qlu_summary.py class-01.txt class-02.txt --title "పత్రీజీ జ్ఞానసారం"
   python scripts/qlu_summary.py class-01.txt --title "దీపావళి" -o diwali.html
@@ -35,20 +35,34 @@ from series_summary import (
 )
 
 CARD_LIMIT = 75
-READ_FLOOR = 450
-READ_CAP = 500
-NOTE_LIMIT = 160
+READ_FLOOR = 1200
+READ_CAP = 1500
+NOTE_LIMIT = 280
 NOTE_KEEP = 180
 MAX_CLASSES = 30
+_LATIN_WORD = re.compile(r"[A-Za-z]{2,}")
+TELUGU_WORDS = (
+    "When the writing is Telugu, the card and the Read more use Telugu words only. "
+    "Do not leave an English word in English letters. Write its meaning in Telugu. "
+    "For example, write give and take as ఇవ్వడం మరియు తీసుకోవడం, not as give and take."
+)
+
+
+def english_letters(text: str) -> list[str]:
+    found: list[str] = []
+    for word in _LATIN_WORD.findall(text):
+        if word not in found:
+            found.append(word)
+    return found
 
 
 def read_ceiling(class_count: int) -> int:
-    """QLU Read more stops at 500 words."""
+    """QLU Read more stops at 1500 words."""
     return READ_CAP
 
 
 def read_minimum(ceiling: int) -> int:
-    """Stay close to the ceiling. 500 words asks for at least 450."""
+    """Stay close to the ceiling. 1500 words asks for at least 1200."""
     return READ_FLOOR if ceiling == READ_CAP else max(1, (ceiling * 9) // 10)
 
 
@@ -74,6 +88,7 @@ Do not name the speaker, host, or volunteer. Do not write that someone said or e
 Ignore timestamps, the host welcome, the guided meditation and its breath instructions, and the closing question session. Keep a question that is part of the teaching.
 State the teaching of this class.
 {_language_rule_for(lang)}
+{TELUGU_WORDS}
 {length}
 No title, no headings, no markdown, no commentary.
 """
@@ -118,6 +133,18 @@ def note_from_transcript(
         )
     if not note:
         raise BeautifyError(f"{name} did not return a note.")
+    leftover = english_letters(note)
+    if leftover and output_lang == "original":
+        note = _plain(
+            _gemini(
+                "These words are still in English letters: "
+                + ", ".join(leftover)
+                + ". Write each meaning in Telugu. Keep every teaching. Do not add anything.\n\n"
+                + note,
+                key,
+                prompt,
+            )
+        ) or note
     return note
 
 
@@ -143,6 +170,8 @@ Do not name any speaker, host, or volunteer. Do not write that a person said, ex
 The card is an invitation. It does not list every teaching. Write the card in the same language as the Read more.
 The Read more is {read_min} to {read_limit} words and comes close to {read_limit}.
 Use that room to cover every teaching from the notes. Do not drop one. Do not invent teachings. Do not add filler.
+{TELUGU_WORDS}
+The card and the Read more both follow that rule.
 {_language_rule_for(lang)}
 Return exactly this shape, with these two marker lines and nothing else:
 
@@ -248,6 +277,26 @@ def summarize_notes(
             class_count,
             unit=unit,
         )
+    leftover = english_letters(f"{card}\n{read_more}")
+    if leftover and output_lang == "original":
+        print(
+            "English letters remain: " + ", ".join(leftover) + ". Writing them in Telugu…",
+            file=sys.stderr,
+            flush=True,
+        )
+        card, read_more = _ask(
+            "These words are still in English letters: "
+            + ", ".join(leftover)
+            + ". Write each meaning in Telugu in both the card and the Read more. "
+            + "Keep every teaching. Keep the same shape.\n\n"
+            + f"CARD\n{card}\n\nREADMORE\n{read_more}\n\n{user}",
+            key,
+            output_lang,
+            ceiling,
+            minimum,
+            class_count,
+            unit=unit,
+        )
     series_title = title.strip() or "QLU summary"
     sample = f"{card}\n{read_more}"
     card_label, read_label = block_headings(output_lang, sample)
@@ -269,11 +318,14 @@ def summarize_notes(
     card_words = word_count(card)
     read_words = word_count(read_more)
     warning = ""
-    if card_words > CARD_LIMIT or read_words > ceiling or read_words < minimum:
+    still_english = english_letters(f"{card}\n{read_more}") if output_lang == "original" else []
+    if card_words > CARD_LIMIT or read_words > ceiling or read_words < minimum or still_english:
         warning = (
             f"Card {card_words} words (limit {CARD_LIMIT}). "
             f"Read more {read_words} words (band {minimum}–{ceiling})."
         )
+        if still_english:
+            warning += " English letters remain: " + ", ".join(still_english) + "."
     stem = _slug(series_title) + "-card-and-read-more"
     if output_lang == "en":
         stem += "-en"

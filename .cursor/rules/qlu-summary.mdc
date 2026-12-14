@@ -13,9 +13,11 @@ python scripts/qlu_summary.py class-01.txt --title "Class title" -o class.html
 ```
 
 - Pass the transcripts in class order.
-- Card stays at or under 75 words. The Read more covers every teaching and stays close to a 500 word ceiling, in the 450–500 band.
+- Card stays at or under 75 words. The Read more covers every teaching and stays close to a 1500 word ceiling, in the 1200–1500 band. Length is the room used to cover the teachings. Do not drop a teaching to stay short, and do not add filler.
 - One class uses the same script with one transcript. Its Read more has one paragraph for each important teaching.
 - Leave out the host welcome, the guided meditation, and the closing question session. Do not name the speaker.
+- When the piece is Telugu, the card and the Read more use Telugu words. An English phrase such as give and take is written as ఇవ్వడం మరియు తీసుకోవడం. One pass rewrites any English letters that remain. Do not proofread in a loop.
 - The script writes HTML and Markdown. Share both.
 - Original language is the default. Use `--lang en` or `--lang hi` only when a translation was asked for.
 - The same flow is the Tools page **QLU summary** (`http://127.0.0.1:8766/tools/qlu.html`).
+- On the newsletter site, section 1 (`01-themes`) is the series. Section 2 (`02-highlight-classes`) is the individual highlight classes.

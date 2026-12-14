@@ -538,7 +538,7 @@ def _series_summary(rel: str) -> str:
     prefix = _prefix(rel)
     inner = f"""    <div class="hub-card tool-card">
       <h1>Series summary</h1>
-      <p class="lede">Add class transcripts one by one, or drop the whole set. The card stays within 75 words. The Read more covers every teaching and stays within 450 words.</p>
+      <p class="lede">Add class transcripts one by one, or drop the whole set. Each session is rephrased into a reading that keeps the original context. Length follows the session.</p>
       <form class="tool-form" id="series">
         <div class="tool-grid">
           <div class="tool-drop" id="series-drop">
@@ -577,7 +577,7 @@ def _qlu_summary(rel: str) -> str:
     prefix = _prefix(rel)
     inner = f"""    <div class="hub-card tool-card">
       <h1>QLU summary</h1>
-      <p class="lede">Quantum Life University. Add class transcripts one by one, or drop the whole set. The card stays within 75 words. The Read more covers every teaching and stays close to 500 words.</p>
+      <p class="lede">Quantum Life University. Add class transcripts one by one, or drop the whole set. The card stays within 75 words. The Read more covers every teaching and stays between 1200 and 1500 words.</p>
       <form class="tool-form" id="series" data-note-api="/api/qlu-note" data-summary-api="/api/qlu" data-file-stem="qlu-card-and-read-more">
         <div class="tool-grid">
           <div class="tool-drop" id="series-drop">

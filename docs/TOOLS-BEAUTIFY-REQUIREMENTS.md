@@ -114,7 +114,7 @@ A third Tools page, **QLU summary**, is only for Quantum Life University newslet
 1. Add `.txt` files one by one, or drop the whole set. Order can be moved up or down.
 2. One card (at most **75** words) and one Read more. The Read more covers every teaching and stays close to a **500** word ceiling, in the **450–500** band.
 3. One transcript uses one paragraph for each important teaching. Several transcripts use one paragraph for each class.
-4. Leave out the host welcome, the guided meditation, and the closing question session. Do not name the speaker.
+4. Leave out the host welcome, the guided meditation, and the closing question session. Do not name the speaker. When the piece is Telugu, the card and the Read more use Telugu words. An English phrase such as give and take is written as ఇవ్వడం మరియు తీసుకోవడం. One pass rewrites any English letters that remain.
 5. Download HTML and Markdown. Language is original, English, or Hindi.
 6. Do not invent teachings that are not in the transcripts.
 

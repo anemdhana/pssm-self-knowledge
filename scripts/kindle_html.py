@@ -21,11 +21,15 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from beautify_reading import (
+    PAGE_JS,
+    READING_CSS,
     BeautifyError,
+    OutputCut,
     _gemini,
     api_key_from_env,
     language_of,
     resolve_output_lang,
+    tail_words,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -68,68 +72,32 @@ Allowed tags: h1, h2, h3, p, ul, ol, li, strong, em, blockquote, br, div, a.
 Allowed div classes: card, highlight, quote-box, story-box, process-box, closing, qa-box.
 """
 
-READING_CSS = """
-body {
-  margin: 0;
-  font-family: Georgia, "Palatino Linotype", Palatino, serif;
-  color: #3d2b1f;
-  background: #f6efe6;
-  line-height: 1.7;
-}
-.reading {
-  box-sizing: border-box;
-  max-width: 42em;
-  margin: 0 auto;
-  padding: 1.6em 1.2em 3em;
-}
-h1 {
-  margin: 0 0 0.7em;
-  font-size: 1.55em;
-  font-weight: normal;
-  line-height: 1.3;
-  color: #3d2a18;
-}
-h2 {
-  margin: 1.6em 0 0.45em;
-  font-size: 1.15em;
-  font-weight: normal;
-  line-height: 1.35;
-  color: #6e4a25;
-  border-bottom: 1px solid rgba(186, 122, 58, 0.35);
-  padding-bottom: 0.15em;
-}
-h3 {
-  margin: 1em 0 0.35em;
-  font-size: 1.02em;
-  font-weight: normal;
-  color: #4a3426;
-}
-p { margin: 0 0 0.85em; }
+KINDLE_CSS = """
+h2 { border-bottom: 1px solid rgba(186, 122, 58, 0.35); padding-bottom: 0.04em; }
 .card, .highlight, .process-box, .story-box, .qa-box {
   background: #fffdf8;
   border: 1px solid rgba(186, 122, 58, 0.28);
-  border-radius: 12px;
-  padding: 0.9em 1em 0.3em;
-  margin: 0.4em 0 1em;
+  padding: 0.2rem 0.4rem 0;
+  margin: 0.15rem 0 0.35rem;
+  break-inside: auto;
 }
-.highlight { background: rgba(255, 250, 240, 0.95); }
+.highlight { background: #fff8eb; }
 .quote-box {
-  margin: 1em 0;
-  padding: 0.7em 1em;
-  background: #f0e8dc;
-  border-left: 4px solid #c4a574;
+  margin: 0.25rem 0;
+  padding: 0.15rem 0.4rem;
+  background: #fff8eb;
+  border-left: 3px solid #ba7a3a;
   font-style: italic;
+  break-inside: auto;
 }
-.qa-box { border-left: 4px solid #8b6914; }
+.qa-box { border-left: 3px solid #8b6914; }
 .qa-box .q { font-weight: bold; font-style: normal; }
 .closing {
-  margin-top: 1.6em;
+  margin-top: 0.45rem;
   text-align: center;
-  font-size: 0.92em;
+  font-size: 0.92rem;
   color: #5c4033;
 }
-ul, ol { margin: 0 0 0.9em; padding-left: 1.3em; }
-li { margin: 0 0 0.35em; }
 a { color: #6e4a25; }
 """
 
@@ -374,12 +342,20 @@ def reading_document(fragment: str, title: str, lang: str = "original") -> str:
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{html.escape(title)}</title>
-  <style>{READING_CSS}</style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uikit@3.21.13/dist/css/uikit.min.css">
+  <style>{READING_CSS}{KINDLE_CSS}</style>
 </head>
 <body>
-  <main class="reading">
+  <button class="uk-button uk-button-text page prev" type="button" aria-label="Previous">‹</button>
+  <div class="stage uk-padding-large uk-padding-remove-vertical">
+  <main class="reading uk-article">
 {fragment}
   </main>
+  <p class="folio left"></p>
+  <p class="folio right"></p>
+  </div>
+  <button class="uk-button uk-button-text page next" type="button" aria-label="Next">›</button>
+  <script>""" + PAGE_JS + """</script>
 </body>
 </html>
 """
@@ -399,24 +375,67 @@ def document_title(fragment: str, source_name: str, title: str | None) -> str:
     return stem or "Reading"
 
 
+def _continue_note(prior: str) -> str:
+    if not prior.strip():
+        return ""
+    return (
+        "\n\nThis passage continues the same reading. The previous part ended with the lines below. "
+        "They are already in the reading. Do not write them again. "
+        "Use them so names, teachings, and an unfinished thought stay continuous. "
+        "Write every sentence of this passage. Do not drop a sentence because its setup was in the previous part.\n\n"
+        f"Previous ending:\n{prior}\n"
+    )
+
+
+def _halve_html(source: str) -> tuple[str, str]:
+    pieces = passage_chunks(source, limit=max(80, word_count(source) // 2))
+    if len(pieces) >= 2:
+        mid = max(1, len(pieces) // 2)
+        left, right = "".join(pieces[:mid]), "".join(pieces[mid:])
+        if left.strip() and right.strip() and left != source:
+            return left, right
+    cut = source.rfind(">", 0, max(1, len(source) // 2))
+    if cut < 1:
+        cut = max(1, len(source) // 2)
+    return source[:cut], source[cut:]
+
+
+def _shape_piece(piece: str, key: str, lang: str, *, allow_h1: bool, prior: str) -> str:
+    title_rule = (
+        "One <h1> may open the reading, taken from the passage. Do not invent a new subject."
+        if allow_h1
+        else "Do not add an <h1>. This passage continues the same reading."
+    )
+    system = SYSTEM.format(language_rule=_output_rule(lang), title_rule=title_rule) + _continue_note(prior)
+    try:
+        return _shape_passage(piece, key, system, lang)
+    except OutputCut:
+        if word_count(piece) < 160 and len(piece) < 1200:
+            raise BeautifyError("A short passage still came back unfinished. Prepare the same file again.") from None
+        left, right = _halve_html(piece)
+        if not left.strip() or not right.strip() or left == piece:
+            raise BeautifyError("A short passage still came back unfinished. Prepare the same file again.") from None
+        print("That part was still long. Continuing in two smaller parts…", file=sys.stderr, flush=True)
+        return (
+            _shape_piece(left, key, lang, allow_h1=allow_h1, prior=prior)
+            + "\n"
+            + _shape_piece(right, key, lang, allow_h1=False, prior=tail_words(left))
+        )
+
+
 def kindle_reading(raw: str, *, source_name: str = "reading.html", title: str | None = None, lang: str = "original") -> dict[str, str]:
     chosen = resolve_output_lang(lang)
     source = source_html(raw)
     key = api_key_from_env()
     if not key:
         raise BeautifyError("Add GEMINI_API_KEY to the .env file beside this project, then prepare the file again.")
-    language_rule = _output_rule(chosen)
     pieces = passage_chunks(source)
     shaped: list[str] = []
+    prior = ""
     for index, piece in enumerate(pieces, start=1):
         print(f"Shaping {index} of {len(pieces)}…", file=sys.stderr, flush=True)
-        title_rule = (
-            "One <h1> may open the reading, taken from the passage. Do not invent a new subject."
-            if index == 1
-            else "Do not add an <h1>. This passage continues the same reading."
-        )
-        system = SYSTEM.format(language_rule=language_rule, title_rule=title_rule)
-        shaped.append(_shape_passage(piece, key, system, chosen))
+        shaped.append(_shape_piece(piece, key, chosen, allow_h1=index == 1 and not prior, prior=prior))
+        prior = tail_words(piece)
     fragment = "\n".join(part for part in shaped if part.strip())
     if not re.search(r"<h2\b", fragment, re.I):
         raise BeautifyError("The reading came back without its teachings. Try the same file again.")
@@ -427,6 +446,7 @@ def kindle_reading(raw: str, *, source_name: str = "reading.html", title: str | 
     stem = Path(source_name).stem or "reading"
     return {
         "html": reading_document(fragment, page_title, chosen),
+        "fragment": fragment,
         "filename": f"{stem}-kindle{suffix}.html",
         "lang": chosen,
         "title": page_title,
