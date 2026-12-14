@@ -19,5 +19,8 @@ python scripts/qlu_summary.py class-01.txt --title "Class title" -o class.html
 - When the piece is Telugu, the card and the Read more use Telugu words. An English phrase such as give and take is written as ఇవ్వడం మరియు తీసుకోవడం. One pass rewrites any English letters that remain. Do not proofread in a loop.
 - The script writes HTML and Markdown. Share both.
 - Original language is the default. Use `--lang en` or `--lang hi` only when a translation was asked for.
-- The same flow is the Tools page **QLU summary** (`http://127.0.0.1:8766/tools/qlu.html`).
+- The same flow is the QLU menu on the utilities page (`http://127.0.0.1:8767/#qlu`). PSSM stays the other menu. **From live streams** (`http://127.0.0.1:8767/#streams`) scans the month.
 - On the newsletter site, section 1 (`01-themes`) is the series. Section 2 (`02-highlight-classes`) is the individual highlight classes.
+- For a month, scan the Telugu live streams from the first of that month (`https://www.youtube.com/@qluglobaltelugu/streams`) and group them before writing cards. Each group is written twice: a coverage reading from `scripts/series_summary.py`, and this 1200–1500 reading.
+- A title that returns across several days is one series. One card and one Read more, transcripts in class order. November 2026 examples: SCTP Telugu 2026, and Patriji Jnana Saaram. Their readings are in `C:\Users\dhana\Downloads\SCTP Telugu 2026 readings` and `C:\Users\dhana\Downloads\Patriji Jnana Saaram readings`.
+- A class that stands on its own is one highlight. One card and one Read more for that class. November 2026 examples, in `C:\Users\dhana\Downloads\QLU November individual classes readings`: Diwali, Patriji's birthday, Children's Day, Dr. Newton's birthday, and Brahma Jnana Divas.
